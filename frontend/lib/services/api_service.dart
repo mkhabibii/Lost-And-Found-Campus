@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ApiService {
   // Gunakan IP laptop Anda jika tes di HP, atau localhost jika di Chrome
@@ -43,6 +44,22 @@ class ApiService {
       );
     } on DioException catch (e) {
       throw e.response?.data['msg'] ?? 'Login gagal, periksa koneksi';
+    }
+  }
+
+  // Fungsi untuk membuka WhatsApp dengan pesan tertentu
+  static Future<void> launchWhatsApp(String phone, String message) async {
+    // Memastikan format nomor mulai dengan kode negara (62 untuk Indonesia)
+    String formattedPhone = phone.startsWith('0')
+        ? '62${phone.substring(1)}'
+        : phone;
+
+    final Uri url = Uri.parse(
+      "https://wa.me/$formattedPhone?text=${Uri.encodeComponent(message)}",
+    );
+
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      throw 'Tidak dapat membuka WhatsApp';
     }
   }
 }

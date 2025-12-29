@@ -9,19 +9,43 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
+  // Controller untuk input
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _whatsappController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  final _whatsappController = TextEditingController();
 
+  // Status tambahan
   bool _isLoading = false;
+  bool _isAgreed = false; // Untuk checklist Syarat & Ketentuan
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-  bool _agreeToTerms = false;
 
   void _handleRegister() async {
+    // 1. Validasi Input Dasar
+    if (_nameController.text.isEmpty ||
+        _emailController.text.isEmpty ||
+        _whatsappController.text.isEmpty ||
+        _passwordController.text.isEmpty) {
+      _showSnackBar("Semua kolom harus diisi!");
+      return;
+    }
+
+    // 2. Validasi Konfirmasi Password
+    if (_passwordController.text != _confirmPasswordController.text) {
+      _showSnackBar("Konfirmasi kata sandi tidak cocok!");
+      return;
+    }
+
+    // 3. Validasi Checklist
+    if (!_isAgreed) {
+      _showSnackBar("Anda harus menyetujui Syarat & Ketentuan!");
+      return;
+    }
+
     setState(() => _isLoading = true);
+
     try {
       await ApiService().register(
         _nameController.text,
@@ -29,21 +53,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _passwordController.text,
         _whatsappController.text,
       );
+
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Registrasi Berhasil! Silakan Login.')),
-        );
-        Navigator.pop(context);
+        _showSnackBar("Registrasi Berhasil! Silakan Login.");
+        Navigator.pop(context); // Kembali ke halaman Login
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.toString())));
-      }
+      if (mounted) _showSnackBar(e.toString());
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -211,7 +236,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _whatsappController,
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
-                      hintText: '+628123456789',
+                      hintText: '+6281234567890',
                       hintStyle: const TextStyle(color: Colors.black38),
                       prefixIcon: const Icon(
                         Icons.phone_outlined,
@@ -340,12 +365,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     width: 24,
                     height: 24,
                     child: Checkbox(
-                      value: _agreeToTerms,
-                      onChanged: (value) {
-                        setState(() {
-                          _agreeToTerms = value ?? false;
-                        });
-                      },
+                      value: _isAgreed,
+                      onChanged: (value) => setState(() => _isAgreed = value!),
                       activeColor: const Color(0xFF2196F3),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(4),
@@ -357,7 +378,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: GestureDetector(
                       onTap: () {
                         setState(() {
-                          _agreeToTerms = !_agreeToTerms;
+                          _isAgreed = !_isAgreed;
                         });
                       },
                       child: RichText(
@@ -473,9 +494,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _whatsappController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
-    _whatsappController.dispose();
     super.dispose();
   }
 }
