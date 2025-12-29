@@ -2,7 +2,9 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
 
-// Alamatnya jadi: /api/auth/register
+// Alamatnya : /api/auth/register
 router.post('/register', authController.register);
+// Alamatnya : /api/auth/login
+router.post('/login', authController.login);
 
 module.exports = router;

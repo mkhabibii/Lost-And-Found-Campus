@@ -33,4 +33,16 @@ class ApiService {
       throw e.response?.data['msg'] ?? 'Terjadi kesalahan sistem';
     }
   }
+
+  // Fungsi untuk Login
+  Future<Response> login(String email, String password) async {
+    try {
+      return await _dio.post(
+        '/auth/login',
+        data: {'email': email, 'password': password},
+      );
+    } on DioException catch (e) {
+      throw e.response?.data['msg'] ?? 'Login gagal, periksa koneksi';
+    }
+  }
 }
