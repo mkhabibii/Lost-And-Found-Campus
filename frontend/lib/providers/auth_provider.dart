@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 
-
 class AuthProvider with ChangeNotifier {
   String? _token;
   Map<String, dynamic>? _user;
@@ -10,6 +9,11 @@ class AuthProvider with ChangeNotifier {
   String? get token => _token;
   Map<String, dynamic>? get user => _user;
   bool get isAuthenticated => _token != null;
+
+  // Getter untuk user data
+  String? get userId => _user?['_id'];
+  String? get username => _user?['name'];
+  String? get email => _user?['email'];
 
   // Fungsi untuk Login
   Future<void> login(String email, String password) async {
@@ -21,7 +25,7 @@ class AuthProvider with ChangeNotifier {
       // Simpan token secara permanen di memori HP agar tidak hilang saat app ditutup
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('token', _token!);
-      
+
       notifyListeners(); // Memberitahu semua halaman bahwa status login berubah
     } catch (e) {
       rethrow;
@@ -45,6 +49,3 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
   }
 }
-
-
-

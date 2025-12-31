@@ -7,6 +7,8 @@ class ItemModel {
   final String description;
   final String imagePath;
   final String userName;
+  final String userId;
+  final String date;
   final DateTime createdAt;
 
   ItemModel({
@@ -18,6 +20,8 @@ class ItemModel {
     required this.description,
     required this.imagePath,
     required this.userName,
+    required this.userId,
+    required this.date,
     required this.createdAt,
   });
 
@@ -35,6 +39,8 @@ class ItemModel {
           ? json['imagePath'].replaceAll('\\', '/')
           : '',
       userName: json['userId']['name'],
+      userId: json['userId']['_id'],
+      date: json['date'] ?? json['createdAt'],
       createdAt: DateTime.parse(json['createdAt']),
     );
   }
