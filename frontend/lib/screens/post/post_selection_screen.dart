@@ -93,6 +93,7 @@ class PostSelectionScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
+            // ignore: deprecated_member_use
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
@@ -107,6 +108,7 @@ class PostSelectionScreen extends StatelessWidget {
             Row(
               children: [
                 CircleAvatar(
+                  // ignore: deprecated_member_use
                   backgroundColor: color.withOpacity(0.1),
                   child: Icon(icon, color: color),
                 ),

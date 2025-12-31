@@ -1,15 +1,16 @@
 import 'package:dio/dio.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../config/api_config.dart';
 
 class ApiService {
-  // Gunakan IP laptop Anda jika tes di HP, atau localhost jika di Chrome
-  static const String baseUrl = 'http://localhost:3000/api';
+  // Gunakan konfigurasi dinamis berdasarkan platform
+  static final String baseUrl = ApiConfig.getBaseUrl();
 
   final Dio _dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,
-      connectTimeout: const Duration(seconds: 5),
-      receiveTimeout: const Duration(seconds: 3),
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 10),
     ),
   );
 

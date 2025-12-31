@@ -1,32 +1,50 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
-const dotenv = require('dotenv');
-const itemRoutes = require('./routes/itemRoutes');
-const authRoutes = require('./routes/authRoutes');
-const path = require('path');
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+const dotenv = require("dotenv");
+const itemRoutes = require("./routes/itemRoutes");
+const authRoutes = require("./routes/authRoutes");
+const path = require("path");
 
 dotenv.config();
 const app = express();
 
-app.use(cors());
+// CORS Configuration - Support untuk multipart/form-data
+app.use(
+  cors({
+    origin: "*", // Mengizinkan semua domain (termasuk localhost flutter)
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+    exposedHeaders: ["Authorization"],
+    credentials: true,
+    preflightContinue: false,
+    optionsSuccessStatus: 204
+  })
+);
+
+// Middleware untuk parsing request body
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // Koneksi ke MongoDB
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ Terhubung ke MongoDB Atlas'))
-  .catch((err) => console.log('❌ Gagal Koneksi:', err));
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("✅ Terhubung ke MongoDB Atlas");
+  })
+  .catch((err) => {
+    console.error("❌ Gagal Koneksi:", err);
+  });
 
-app.get('/', (req, res) => res.send('API Lost & Found Aktif'));
+app.get("/", (req, res) => res.send("API Lost & Found Aktif"));
 
 // Folder untuk akses file upload
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Routes
-app.use('/api/auth', authRoutes);
+app.use("/api/auth", authRoutes);
 // Item Routes
-app.use('/api/items', itemRoutes);
-
+app.use("/api/items", itemRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`🚀 Server di http://localhost:${PORT}`));

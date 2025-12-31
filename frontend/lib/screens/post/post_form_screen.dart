@@ -1,12 +1,12 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:dio/dio.dart';
 import '../../providers/auth_provider.dart';
-// import '../../services/api_service.dart';
-import 'package:flutter/foundation.dart'
-    show kIsWeb; // Untuk cek apakah sedang di Web
+import '../../config/api_config.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class PostFormScreen extends StatefulWidget {
   final String status; // Menerima "Hilang" atau "Ditemukan"
@@ -31,25 +31,28 @@ class _PostFormScreenState extends State<PostFormScreen> {
     'Lainnya',
   ];
 
-  File? _image; // Untuk menyimpan file gambar yang dipilih
+  // MENGGUNAKAN XFile agar universal (Web & Mobile)
+  XFile? _pickedFile;
   bool _isLoading = false;
 
   // Fungsi mengambil gambar
   Future<void> _pickImage(ImageSource source) async {
-    final pickedFile = await ImagePicker().pickImage(
+    final ImagePicker picker = ImagePicker();
+    final XFile? file = await picker.pickImage(
       source: source,
       imageQuality: 50,
     );
-    if (pickedFile != null) {
+
+    if (file != null) {
       setState(() {
-        _image = File(pickedFile.path);
+        _pickedFile = file;
       });
     }
   }
 
   void _submitData() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_image == null) {
+    if (_pickedFile == null) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text("Foto barang wajib ada!")));
@@ -61,6 +64,9 @@ class _PostFormScreenState extends State<PostFormScreen> {
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
+      // MEMBACA BYTES (Solusi untuk error _Namespace di Web)
+      final Uint8List imageBytes = await _pickedFile!.readAsBytes();
+
       // Menyiapkan data Multipart (Teks + File)
       FormData formData = FormData.fromMap({
         "title": _titleController.text,
@@ -69,42 +75,82 @@ class _PostFormScreenState extends State<PostFormScreen> {
         "location": _locationController.text,
         "date": DateTime.now().toIso8601String(),
         "description": _descController.text,
-        "image": kIsWeb
-            ? MultipartFile.fromBytes(
-                await _image!.readAsBytes(),
-                filename: "upload.jpg",
-              )
-            : await MultipartFile.fromFile(
-                _image!.path,
-                filename: "upload.jpg",
-              ),
+        "image": MultipartFile.fromBytes(imageBytes, filename: "upload.jpg"),
       });
 
-      // Panggil API Service (Pastikan ApiService sudah mendukung FormData)
-      await Dio().post(
-        'http://localhost:3000/api/items',
+      // Gunakan ApiConfig untuk URL yang dinamis
+      String url = '${ApiConfig.getBaseUrl()}/items';
+
+      print("🚀 Posting to: $url");
+
+      final response = await Dio().post(
+        url,
         data: formData,
         options: Options(
           headers: {"Authorization": "Bearer ${authProvider.token}"},
         ),
       );
 
+      print("✅ Response: ${response.statusCode}");
+
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text("Berhasil memposting!")));
-        Navigator.popUntil(
-          context,
-          (route) => route.isFirst,
-        ); // Kembali ke Home
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Berhasil memposting!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.popUntil(context, (route) => route.isFirst);
       }
     } catch (e) {
-      print("Error Posting: $e");
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Gagal mengirim postingan")));
+      String errorMessage = "Gagal mengirim postingan";
+
+      if (e is DioException) {
+        print("❌ DioException Type: ${e.type}");
+        print("❌ DioException Message: ${e.message}");
+        print("❌ Response: ${e.response?.data}");
+
+        if (e.type == DioExceptionType.connectionTimeout ||
+            e.type == DioExceptionType.receiveTimeout) {
+          errorMessage = "Koneksi timeout. Periksa internet Anda.";
+        } else if (e.type == DioExceptionType.connectionError) {
+          errorMessage =
+              "Tidak dapat terhubung ke server.\n\nPastikan:\n1. Backend sudah running (npm start)\n2. URL sudah benar\n3. HP dan laptop di WiFi yang sama (jika pakai HP)";
+        } else if (e.response != null) {
+          // Error dari server
+          final statusCode = e.response!.statusCode;
+          if (statusCode == 401) {
+            errorMessage = "Sesi Anda habis. Silakan login ulang.";
+          } else if (statusCode == 413) {
+            errorMessage = "Ukuran foto terlalu besar. Maksimal 5MB.";
+          } else if (statusCode == 400) {
+            // Ambil pesan error dari server
+            final serverMsg = e.response!.data;
+            if (serverMsg is Map && serverMsg['msg'] != null) {
+              errorMessage = serverMsg['msg'];
+            } else {
+              errorMessage = "Data tidak valid. Periksa kembali form Anda.";
+            }
+          } else {
+            errorMessage = "Error $statusCode : ${e.response!.data}";
+          }
+        }
+      } else {
+        print("❌ Unknown Error: $e");
+        errorMessage = "Terjadi kesalahan: ${e.toString()}";
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMessage),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -131,7 +177,7 @@ class _PostFormScreenState extends State<PostFormScreen> {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Colors.grey[400]!),
                     ),
-                    child: _image == null
+                    child: _pickedFile == null
                         ? const Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -143,30 +189,26 @@ class _PostFormScreenState extends State<PostFormScreen> {
                             borderRadius: BorderRadius.circular(12),
                             child: kIsWeb
                                 ? Image.network(
-                                    _image!.path,
+                                    _pickedFile!.path,
                                     fit: BoxFit.cover,
-                                  ) // Versi Web
+                                  )
                                 : Image.file(
-                                    _image!,
+                                    File(_pickedFile!.path),
                                     fit: BoxFit.cover,
-                                  ), // Versi HP (Android/iOS)
+                                  ),
                           ),
                   ),
                 ),
               ),
               const SizedBox(height: 20),
 
-              // Input Judul
               TextFormField(
                 controller: _titleController,
-                decoration: const InputDecoration(
-                  labelText: "Nama Barang (Contoh: KTM Hilang)",
-                ),
+                decoration: const InputDecoration(labelText: "Nama Barang"),
                 validator: (value) =>
                     value!.isEmpty ? "Judul wajib diisi" : null,
               ),
 
-              // Dropdown Kategori
               DropdownButtonFormField(
                 value: _selectedCategory,
                 items: _categories
@@ -177,22 +219,18 @@ class _PostFormScreenState extends State<PostFormScreen> {
                 decoration: const InputDecoration(labelText: "Kategori"),
               ),
 
-              // Lokasi
               TextFormField(
                 controller: _locationController,
-                decoration: const InputDecoration(
-                  labelText: "Lokasi (Contoh: Kantin Teknik)",
-                ),
+                decoration: const InputDecoration(labelText: "Lokasi"),
                 validator: (value) =>
                     value!.isEmpty ? "Lokasi wajib diisi" : null,
               ),
 
-              // Deskripsi
               TextFormField(
                 controller: _descController,
                 maxLines: 3,
                 decoration: const InputDecoration(
-                  labelText: "Keterangan Tambahan (Opsional)",
+                  labelText: "Keterangan (Opsional)",
                 ),
               ),
 

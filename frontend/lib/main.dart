@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/item_provider.dart';
 import 'screens/auth/login_screen.dart';
-import 'screens/home/home_screen.dart';
 
 void main() {
   runApp(
@@ -29,10 +28,8 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.blue,
-        useMaterial3: true, // Biar tampilan lebih modern ala Android 13+
+        useMaterial3: true, 
       ),
-      // Cek apakah user sudah login atau belum (opsional untuk UAS)
-      // Untuk ngetes sementara, arahkan langsung ke HomeScreen atau LoginScreen
       home: const LoginScreen(),
     );
   }

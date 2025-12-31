@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/item_provider.dart';
 import '../../providers/auth_provider.dart'; // Tambahkan ini
+import '../../config/api_config.dart';
 import '../post/post_selection_screen.dart';
 import '../auth/login_screen.dart'; // Tambahkan ini
 import 'item_detail_screen.dart'; // Tambahkan ini
@@ -114,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 image: DecorationImage(
                   image: NetworkImage(
-                    "http://localhost:3000/${item.imagePath}",
+                    "${ApiConfig.getImageBaseUrl()}/${item.imagePath}",
                   ),
                   fit: BoxFit.cover,
                 ),
