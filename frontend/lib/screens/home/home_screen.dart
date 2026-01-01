@@ -41,6 +41,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<dynamic> _getFilteredItems(List<dynamic> items) {
     return items.where((item) {
+      // Filter out completed items from home feed
+      if (item.status == 'Selesai') return false;
+
       // Filter by search query
       final matchesSearch =
           item.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
@@ -304,7 +307,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required void Function(String?) onChanged,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
       decoration: BoxDecoration(
         color: Colors.grey.shade100,
         borderRadius: BorderRadius.circular(8),

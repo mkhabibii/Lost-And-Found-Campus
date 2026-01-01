@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import '../models/item_model.dart';
+import '../config/api_config.dart';
 
 class ItemProvider with ChangeNotifier {
   List<ItemModel> _items = [];
@@ -14,7 +15,7 @@ class ItemProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await Dio().get('http://localhost:3000/api/items');
+      final response = await Dio().get('${ApiConfig.getBaseUrl()}/items');
       final List<dynamic> data = response.data;
       _items = data.map((json) => ItemModel.fromJson(json)).toList();
     } catch (e) {
@@ -22,6 +23,61 @@ class ItemProvider with ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  // Update status item (mark as complete)
+  Future<bool> updateItemStatus(
+    String itemId,
+    String newStatus,
+    String token,
+  ) async {
+    try {
+      final response = await Dio().patch(
+        '${ApiConfig.getBaseUrl()}/items/$itemId/status',
+        data: {'status': newStatus},
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+
+      if (response.statusCode == 200) {
+        // Update local state
+        final index = _items.indexWhere((item) => item.id == itemId);
+        if (index != -1) {
+          // Create updated item with new status
+          final updatedItem = ItemModel.fromJson(response.data['item']);
+          _items[index] = updatedItem;
+          notifyListeners();
+        }
+        return true;
+      }
+      return false;
+    } catch (e) {
+      print("Error update status: $e");
+      return false;
+    }
+  }
+
+  // Delete item
+  Future<bool> deleteItem(String itemId, String token) async {
+    try {
+      final response = await Dio().delete(
+        '${ApiConfig.getBaseUrl()}/items/$itemId',
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+
+      if (response.statusCode == 200) {
+        // Remove from local state
+        _items.removeWhere((item) => item.id == itemId);
+        notifyListeners();
+        return true;
+      }
+      return false;
+    } catch (e) {
+      print("Error delete item: $e");
+      if (e is DioException) {
+        print("Error response: ${e.response?.data}");
+      }
+      return false;
     }
   }
 }

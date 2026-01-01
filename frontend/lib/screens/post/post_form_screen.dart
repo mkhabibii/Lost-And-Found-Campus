@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:dio/dio.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/item_provider.dart';
 import '../../config/api_config.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
@@ -157,6 +158,10 @@ class _PostFormScreenState extends State<PostFormScreen> {
       print("✅ Response: ${response.statusCode}");
 
       if (mounted) {
+        // Refresh item list
+        final itemProvider = Provider.of<ItemProvider>(context, listen: false);
+        await itemProvider.fetchItems();
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Berhasil memposting!"),

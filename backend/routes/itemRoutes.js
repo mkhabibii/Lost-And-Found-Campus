@@ -46,6 +46,8 @@ const upload = multer({
 // Alamat: /api/items
 router.post("/", auth, upload.single("image"), itemController.createItem);
 router.get("/", itemController.getItems);
+router.patch("/:id/status", auth, itemController.updateItemStatus);
+router.delete("/:id", auth, itemController.deleteItem);
 
 // Error handling untuk multer
 router.use((err, req, res, next) => {

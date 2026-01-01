@@ -15,7 +15,7 @@ class ItemDetailScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(
-          'ITEM DETAILS',
+          'DETAIL ITEM',
           style: TextStyle(
             color: Colors.black,
             fontWeight: FontWeight.bold,
@@ -113,9 +113,7 @@ class ItemDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              item.status == 'Hilang'
-                                  ? 'LOST ITEM'
-                                  : 'FOUND ITEM',
+                              item.status == 'Hilang' ? 'HILANG' : 'DITEMUKAN',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: item.status == 'Hilang'
@@ -164,7 +162,7 @@ class ItemDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Posted ${_formatDate(item.date)}',
+                        'Diposting ${_formatDate(item.date)}',
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade600,
@@ -177,7 +175,7 @@ class ItemDetailScreen extends StatelessWidget {
 
                   // Description Section
                   const Text(
-                    'Description',
+                    'Deskripsi',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -210,7 +208,7 @@ class ItemDetailScreen extends StatelessWidget {
                         _buildInfoRow(
                           icon: Icons.category_outlined,
                           iconColor: Colors.blue.shade600,
-                          label: 'CATEGORY',
+                          label: 'KATEGORI',
                           value: item.category,
                         ),
                         const SizedBox(height: 16),
@@ -218,8 +216,8 @@ class ItemDetailScreen extends StatelessWidget {
                           icon: Icons.calendar_today,
                           iconColor: Colors.blue.shade600,
                           label: item.status == 'Hilang'
-                              ? 'DATE LOST'
-                              : 'DATE FOUND',
+                              ? 'TANGGAL HILANG'
+                              : 'TANGGAL DITEMUKAN',
                           value: _formatFullDate(item.date),
                         ),
                         const SizedBox(height: 16),
@@ -227,8 +225,8 @@ class ItemDetailScreen extends StatelessWidget {
                           icon: Icons.location_on,
                           iconColor: Colors.blue.shade600,
                           label: item.status == 'Hilang'
-                              ? 'LAST SEEN'
-                              : 'FOUND AT',
+                              ? 'TERAKHIR DILIHAT'
+                              : 'DITEMUKAN DI',
                           value: item.location,
                         ),
                       ],
@@ -450,13 +448,13 @@ class ItemDetailScreen extends StatelessWidget {
 
       if (difference.inDays == 0) {
         if (difference.inHours == 0) {
-          return '${difference.inMinutes} minutes ago';
+          return '${difference.inMinutes} menit yang lalu';
         }
-        return '${difference.inHours} hours ago';
+        return '${difference.inHours} jam yang lalu';
       } else if (difference.inDays == 1) {
-        return '1 day ago';
+        return '1 hari yang lalu';
       } else if (difference.inDays < 7) {
-        return '${difference.inDays} days ago';
+        return '${difference.inDays} hari yang lalu';
       } else {
         return DateFormat('MMM dd, yyyy').format(date);
       }
@@ -468,7 +466,7 @@ class ItemDetailScreen extends StatelessWidget {
   String _formatFullDate(String dateString) {
     try {
       final date = DateTime.parse(dateString);
-      return DateFormat('MMM dd, yyyy').format(date);
+      return DateFormat('dd MMM, yyyy').format(date);
     } catch (e) {
       return dateString;
     }
