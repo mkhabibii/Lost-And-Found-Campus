@@ -9,14 +9,16 @@ import 'item_detail_screen.dart';
 import 'my_posts_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final int initialIndex;
+
+  const HomeScreen({super.key, this.initialIndex = 0});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _currentIndex = 0;
+  late int _currentIndex;
   String _searchQuery = '';
   String _selectedStatus = 'Semua';
   String _selectedCategory = 'Semua';
@@ -34,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _currentIndex = widget.initialIndex;
     Future.microtask(
       () => Provider.of<ItemProvider>(context, listen: false).fetchItems(),
     );
@@ -470,8 +473,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Icon(
                       Icons.location_on,
-                      size: 16,
-                      color: Colors.grey.shade600,
+                      size: 20,
+                      color: const Color.fromARGB(255, 42, 82, 243),
                     ),
                     const SizedBox(width: 4),
                     Expanded(
@@ -479,7 +482,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         item.location,
                         style: TextStyle(
                           fontSize: 14,
-                          color: Colors.grey.shade600,
+                          color: const Color.fromARGB(255, 0, 0, 0),
+                          fontWeight: FontWeight.bold,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -489,14 +493,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     Icon(
                       Icons.access_time,
                       size: 16,
-                      color: Colors.grey.shade600,
+                      color: const Color.fromARGB(255, 42, 82, 243),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       _formatDate(item.date),
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.grey.shade600,
+                        color: const Color.fromARGB(255, 0, 0, 0),
                       ),
                     ),
                   ],
@@ -685,13 +689,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (difference.inDays == 0) {
         if (difference.inHours == 0) {
-          return '${difference.inMinutes}m ago';
+          return '${difference.inMinutes} menit yang lalu';
         }
-        return '${difference.inHours}h ago';
+        return '${difference.inHours} jam yang lalu';
       } else if (difference.inDays == 1) {
-        return '1d ago';
+        return '1 hari yang lalu';
       } else if (difference.inDays < 7) {
-        return '${difference.inDays}d ago';
+        return '${difference.inDays} hari yang lalu';
       } else {
         return '${date.day}/${date.month}/${date.year}';
       }

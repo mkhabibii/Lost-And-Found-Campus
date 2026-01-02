@@ -50,14 +50,34 @@ class ApiService {
 
   // Fungsi untuk membuka WhatsApp dengan pesan tertentu
   static Future<void> launchWhatsApp(String phone, String message) async {
-    // Memastikan format nomor mulai dengan kode negara (62 untuk Indonesia)
-    String formattedPhone = phone.startsWith('0')
-        ? '62${phone.substring(1)}'
-        : phone;
+    // Clean dan format nomor WhatsApp
+    String formattedPhone = phone.trim();
+
+    // Hapus semua karakter non-digit kecuali + di awal
+    formattedPhone = formattedPhone.replaceAll(RegExp(r'[^\d+]'), '');
+
+    // Handle berbagai format input:
+    // +6281234567890 -> 6281234567890
+    // 6281234567890 -> 6281234567890
+    // 081234567890 -> 6281234567890
+    if (formattedPhone.startsWith('+62')) {
+      formattedPhone = formattedPhone.substring(1); // Hapus +
+    } else if (formattedPhone.startsWith('62')) {
+      // Sudah benar, tidak perlu diubah
+    } else if (formattedPhone.startsWith('0')) {
+      formattedPhone = '62${formattedPhone.substring(1)}';
+    } else {
+      // Jika format tidak dikenali, assume sudah benar
+    }
+
+    print("📱 Original phone: $phone");
+    print("📱 Formatted phone: $formattedPhone");
 
     final Uri url = Uri.parse(
       "https://wa.me/$formattedPhone?text=${Uri.encodeComponent(message)}",
     );
+
+    print("🔗 WhatsApp URL: $url");
 
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
       throw 'Tidak dapat membuka WhatsApp';

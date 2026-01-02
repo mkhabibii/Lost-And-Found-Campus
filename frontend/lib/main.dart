@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/item_provider.dart';
+import 'providers/claim_provider.dart';
 import 'screens/auth/login_screen.dart';
 
 void main() {
@@ -13,6 +14,8 @@ void main() {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         // 2. Daftarkan ItemProvider untuk urusan data barang
         ChangeNotifierProvider(create: (_) => ItemProvider()),
+        // 3. Daftarkan ClaimProvider untuk urusan claim barang
+        ChangeNotifierProvider(create: (_) => ClaimProvider()),
       ],
       child: const MyApp(),
     ),

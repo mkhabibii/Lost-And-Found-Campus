@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/item_provider.dart';
 import '../../config/api_config.dart';
+import '../home/home_screen.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class PostFormScreen extends StatefulWidget {
@@ -168,7 +169,15 @@ class _PostFormScreenState extends State<PostFormScreen> {
             backgroundColor: Colors.green,
           ),
         );
-        Navigator.popUntil(context, (route) => route.isFirst);
+
+        // Navigate to HomeScreen (Beranda tab)
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const HomeScreen(initialIndex: 0),
+          ),
+          (route) => false,
+        );
       }
     } catch (e) {
       String errorMessage = "Gagal mengirim postingan";

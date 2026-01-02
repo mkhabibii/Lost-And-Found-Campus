@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../models/item_model.dart';
 import '../../config/api_config.dart';
 import '../../services/api_service.dart';
+import '../claim/claim_form_screen.dart';
 
 class ItemDetailScreen extends StatelessWidget {
   final ItemModel item;
@@ -126,14 +127,14 @@ class ItemDetailScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Text(
-                        '#${item.id.substring(item.id.length - 6).toUpperCase()}',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade500,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                      // Text(
+                      //   '#${item.id.substring(item.id.length - 6).toUpperCase()}',
+                      //   style: TextStyle(
+                      //     fontSize: 14,
+                      //     color: Colors.grey.shade500,
+                      //     fontWeight: FontWeight.w500,
+                      //   ),
+                      // ),
                     ],
                   ),
 
@@ -243,8 +244,25 @@ class ItemDetailScreen extends StatelessWidget {
                       height: 56,
                       child: OutlinedButton.icon(
                         onPressed: () {
+                          print("🔘 Contact Finder clicked");
+                          print(
+                            "📱 item.userWhatsapp value: '${item.userWhatsapp}'",
+                          );
+                          print(
+                            "📱 item.userWhatsapp.isEmpty: ${item.userWhatsapp.isEmpty}",
+                          );
+
+                          if (item.userWhatsapp.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Nomor WhatsApp tidak tersedia'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
                           ApiService.launchWhatsApp(
-                            "08123456789",
+                            item.userWhatsapp,
                             "Halo, saya ingin menanyakan terkait barang hilang '${item.title}' yang Anda posting di aplikasi Lost & Found Kampus.",
                           );
                         },
@@ -278,7 +296,13 @@ class ItemDetailScreen extends StatelessWidget {
                       height: 56,
                       child: ElevatedButton.icon(
                         onPressed: () {
-                          _showClaimDialog(context);
+                          // Navigate to Claim Form Screen
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ClaimFormScreen(item: item),
+                            ),
+                          );
                         },
                         icon: const Icon(Icons.handshake, color: Colors.white),
                         label: const Text(
@@ -415,8 +439,17 @@ class ItemDetailScreen extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
+              if (item.userWhatsapp.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Nomor WhatsApp tidak tersedia'),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+                return;
+              }
               ApiService.launchWhatsApp(
-                "08123456789",
+                item.userWhatsapp,
                 "Halo, saya ingin mengklaim barang '${item.title}' yang Anda temukan. Saya adalah pemilik barang tersebut.",
               );
             },

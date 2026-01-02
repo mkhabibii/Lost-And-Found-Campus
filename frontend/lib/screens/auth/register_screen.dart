@@ -32,13 +32,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    // 2. Validasi Konfirmasi Password
+    // 2. Validasi Format WhatsApp
+    final whatsapp = _whatsappController.text.trim();
+    if (!whatsapp.startsWith('+62')) {
+      _showSnackBar(
+        "Nomor WhatsApp harus dimulai dengan +62\nContoh: +6281234567890",
+      );
+      return;
+    }
+    if (whatsapp.length < 12 || whatsapp.length > 15) {
+      _showSnackBar("Nomor WhatsApp tidak valid");
+      return;
+    }
+
+    // 3. Validasi Konfirmasi Password
     if (_passwordController.text != _confirmPasswordController.text) {
       _showSnackBar("Konfirmasi kata sandi tidak cocok!");
       return;
     }
 
-    // 3. Validasi Checklist
+    // 4. Validasi Checklist
     if (!_isAgreed) {
       _showSnackBar("Anda harus menyetujui Syarat & Ketentuan!");
       return;
@@ -51,7 +64,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _nameController.text,
         _emailController.text,
         _passwordController.text,
-        _whatsappController.text,
+        whatsapp,
       );
 
       if (mounted) {
@@ -238,6 +251,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     decoration: InputDecoration(
                       hintText: '+6281234567890',
                       hintStyle: const TextStyle(color: Colors.black38),
+                      helperText: 'Gunakan format (+62)',
+                      helperStyle: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black45,
+                      ),
                       prefixIcon: const Icon(
                         Icons.phone_outlined,
                         color: Colors.black38,

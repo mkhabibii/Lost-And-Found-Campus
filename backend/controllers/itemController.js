@@ -60,7 +60,7 @@ exports.createItem = async (req, res) => {
 exports.getItems = async (req, res) => {
   try {
     const items = await Item.find()
-      .populate("userId", "name")
+      .populate("userId", "name email whatsapp")
       .sort({ createdAt: -1 });
     res.json(items);
   } catch (err) {

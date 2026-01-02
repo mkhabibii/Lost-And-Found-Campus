@@ -4,6 +4,7 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 const itemRoutes = require("./routes/itemRoutes");
 const authRoutes = require("./routes/authRoutes");
+const claimRoutes = require("./routes/claimRoutes");
 const path = require("path");
 
 dotenv.config();
@@ -13,7 +14,7 @@ const app = express();
 app.use(
   cors({
     origin: "*", // Mengizinkan semua domain (termasuk localhost flutter)
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
     exposedHeaders: ["Authorization"],
     credentials: true,
@@ -43,8 +44,8 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Routes
 app.use("/api/auth", authRoutes);
-// Item Routes
 app.use("/api/items", itemRoutes);
+app.use("/api/claims", claimRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`🚀 Server di http://localhost:${PORT}`));

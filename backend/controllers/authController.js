@@ -60,3 +60,28 @@ exports.register = async (req, res) => {
     res.status(500).send("Server Error");
   }
 };
+
+// Get current user data
+exports.getMe = async (req, res) => {
+  try {
+    // req.user sudah diset oleh middleware auth
+    const user = await User.findById(req.user.id).select('-password');
+
+    if (!user) {
+      return res.status(404).json({ msg: "User tidak ditemukan" });
+    }
+
+    res.json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        whatsapp: user.whatsapp,
+      }
+    });
+  } catch (err) {
+    console.error("Error in getMe:", err);
+    res.status(500).send("Server Error");
+  }
+};

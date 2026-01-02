@@ -21,8 +21,6 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
 
   void _loadMyPosts() {
     final itemProvider = Provider.of<ItemProvider>(context, listen: false);
-
-    // Filter items by current user
     itemProvider.fetchItems();
   }
 
@@ -31,10 +29,21 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
     final itemProvider = Provider.of<ItemProvider>(context);
     final authProvider = Provider.of<AuthProvider>(context);
 
+    // Debug print
+    print("🔍 Current User ID: ${authProvider.userId}");
+    print("🔍 Total items: ${itemProvider.items.length}");
+
     // Filter items posted by current user
     final myItems = itemProvider.items.where((item) {
+      // Debug print untuk setiap item
+      print(
+        "📦 Item: ${item.title} | Item userId: ${item.userId} | Match: ${item.userId == authProvider.userId}",
+      );
+
       return item.userId == authProvider.userId;
     }).toList();
+
+    print("✅ My items count: ${myItems.length}");
 
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
@@ -50,6 +59,17 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
+        actions: [
+          // Debug button
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () {
+              print("🔄 Manual refresh triggered");
+              print("Current User ID: ${authProvider.userId}");
+              itemProvider.fetchItems();
+            },
+          ),
+        ],
       ),
       body: itemProvider.isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -76,6 +96,16 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
                   Text(
                     'Postingan Anda akan muncul di sini',
                     style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+                  ),
+                  const SizedBox(height: 16),
+                  // Debug info
+                  Text(
+                    'User ID: ${authProvider.userId ?? "null"}',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade400),
+                  ),
+                  Text(
+                    'Total items: ${itemProvider.items.length}',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade400),
                   ),
                 ],
               ),
@@ -108,16 +138,15 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Image with status badge
           Stack(
             children: [
               GestureDetector(
@@ -145,17 +174,31 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
                         child: const Icon(Icons.broken_image, size: 50),
                       );
                     },
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Container(
+                        height: 200,
+                        color: Colors.grey.shade200,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            value: loadingProgress.expectedTotalBytes != null
+                                ? loadingProgress.cumulativeBytesLoaded /
+                                      loadingProgress.expectedTotalBytes!
+                                : null,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
-              // Status Badge
               Positioned(
                 top: 12,
                 left: 12,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
+                    horizontal: 16,
+                    vertical: 8,
                   ),
                   decoration: BoxDecoration(
                     color: _getStatusColor(item.status),
@@ -171,7 +214,7 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
                   child: Text(
                     item.status.toUpperCase(),
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
@@ -187,7 +230,6 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Title
                 Text(
                   item.title,
                   style: TextStyle(
@@ -201,7 +243,6 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
                 ),
                 const SizedBox(height: 8),
 
-                // Location
                 Row(
                   children: [
                     Icon(
@@ -225,7 +266,6 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
                 ),
                 const SizedBox(height: 4),
 
-                // Date
                 Row(
                   children: [
                     Icon(
@@ -246,10 +286,8 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
 
                 const SizedBox(height: 16),
 
-                // Action Buttons
                 Row(
                   children: [
-                    // Mark as Complete Button (only for active items)
                     if (!isCompleted)
                       Expanded(
                         child: OutlinedButton.icon(
@@ -286,7 +324,6 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
 
                     if (!isCompleted) const SizedBox(width: 12),
 
-                    // Delete Button
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () => _showDeleteDialog(
@@ -331,7 +368,7 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
       case 'Hilang':
         return Colors.red.shade600;
       case 'Ditemukan':
-        return Colors.blue.shade600;
+        return Colors.green.shade600;
       case 'Selesai':
         return Colors.green.shade600;
       default:
@@ -506,7 +543,6 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
   Future<void> _markAsComplete(String itemId, String token) async {
     final itemProvider = Provider.of<ItemProvider>(context, listen: false);
 
-    // Show loading
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -519,10 +555,8 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
       token,
     );
 
-    // Hide loading
     if (mounted) Navigator.pop(context);
 
-    // Show result
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -540,7 +574,6 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
   Future<void> _deleteItem(String itemId, String token) async {
     final itemProvider = Provider.of<ItemProvider>(context, listen: false);
 
-    // Show loading
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -549,10 +582,8 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
 
     final success = await itemProvider.deleteItem(itemId, token);
 
-    // Hide loading
     if (mounted) Navigator.pop(context);
 
-    // Show result
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

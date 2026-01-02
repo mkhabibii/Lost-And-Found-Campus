@@ -11,15 +11,22 @@ class ItemProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
 
   Future<void> fetchItems() async {
+    print("🔄 fetchItems() called");
     _isLoading = true;
     notifyListeners();
 
     try {
       final response = await Dio().get('${ApiConfig.getBaseUrl()}/items');
+      print("✅ Response received from backend");
+      print("📊 Response data type: ${response.data.runtimeType}");
+      print("📊 Number of items: ${response.data.length}");
+
       final List<dynamic> data = response.data;
       _items = data.map((json) => ItemModel.fromJson(json)).toList();
+
+      print("✅ Items parsed: ${_items.length}");
     } catch (e) {
-      print("Error ambil data: $e");
+      print("❌ Error ambil data: $e");
     } finally {
       _isLoading = false;
       notifyListeners();
