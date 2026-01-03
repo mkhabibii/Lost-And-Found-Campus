@@ -13,11 +13,27 @@ class MyClaimsScreen extends StatefulWidget {
   State<MyClaimsScreen> createState() => _MyClaimsScreenState();
 }
 
-class _MyClaimsScreenState extends State<MyClaimsScreen> {
+class _MyClaimsScreenState extends State<MyClaimsScreen>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadClaims();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Auto-refresh when screen becomes active
+      _loadClaims();
+    }
   }
 
   Future<void> _loadClaims() async {
@@ -34,7 +50,7 @@ class _MyClaimsScreenState extends State<MyClaimsScreen> {
     final claimProvider = Provider.of<ClaimProvider>(context);
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: const Color(0xFFF5F5F7),
       appBar: AppBar(
         title: const Text(
           'Claim Saya',
@@ -289,7 +305,7 @@ class _MyClaimsScreenState extends State<MyClaimsScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green.shade600,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),

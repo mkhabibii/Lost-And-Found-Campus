@@ -4,6 +4,7 @@ import '../../providers/item_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../config/api_config.dart';
 import 'item_detail_screen.dart';
+import '../claim/claim_requests_screen.dart';
 
 class MyPostsScreen extends StatefulWidget {
   const MyPostsScreen({super.key});
@@ -46,7 +47,7 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
     print("✅ My items count: ${myItems.length}");
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: const Color(0xFFF5F5F7),
       appBar: AppBar(
         title: const Text(
           'Postinganku',
@@ -275,7 +276,7 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      _formatDate(item.date),
+                      'Diposting ${_formatDate(item.createdAt.toIso8601String())}',
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey.shade600,
@@ -288,9 +289,49 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
 
                 Row(
                   children: [
+                    // Lihat Claims button (only for Ditemukan items)
+                    if (item.status == 'Ditemukan' && !isCompleted)
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ClaimRequestsScreen(
+                                  itemId: item.id,
+                                  itemTitle: item.title,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.assignment_outlined,
+                            size: 18,
+                            color: Color.fromARGB(255, 21, 119, 199),
+                          ),
+                          label: const Text(
+                            'Lihat Klaim',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Color.fromARGB(255, 21, 119, 199),
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                        ),
+                      ),
+
+                    if (item.status == 'Ditemukan' && !isCompleted)
+                      const SizedBox(width: 12),
+
                     if (!isCompleted)
                       Expanded(
-                        child: OutlinedButton.icon(
+                        child: ElevatedButton.icon(
                           onPressed: () => _showMarkCompleteDialog(
                             item.id,
                             item.title,
@@ -309,15 +350,11 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(
-                              color: Colors.green.shade600,
-                              width: 1.5,
-                            ),
+                          style: ElevatedButton.styleFrom(
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
                           ),
                         ),
                       ),
@@ -325,7 +362,7 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
                     if (!isCompleted) const SizedBox(width: 12),
 
                     Expanded(
-                      child: OutlinedButton.icon(
+                      child: ElevatedButton.icon(
                         onPressed: () => _showDeleteDialog(
                           item.id,
                           item.title,
@@ -344,12 +381,11 @@ class _MyPostsScreenState extends State<MyPostsScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Colors.red, width: 1.5),
+                        style: ElevatedButton.styleFrom(
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
                       ),
                     ),

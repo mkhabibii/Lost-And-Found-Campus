@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../../providers/claim_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/api_service.dart';
-import '../../config/api_config.dart';
 import 'package:intl/intl.dart';
 
 class ClaimRequestsScreen extends StatefulWidget {
@@ -247,32 +246,80 @@ class _ClaimRequestsScreenState extends State<ClaimRequestsScreen> {
                           Expanded(
                             child: ElevatedButton.icon(
                               onPressed: () async {
-                                Navigator.pop(context);
+                                // Save context and providers before any async operations
+                                final navigator = Navigator.of(context);
+                                final scaffoldMessenger = ScaffoldMessenger.of(
+                                  context,
+                                );
 
-                                final success = await claimProvider
-                                    .approveClaim(
-                                      claimId: claim.id,
-                                      token: authProvider.token!,
-                                    );
+                                // Close bottom sheet first
+                                navigator.pop();
 
-                                if (mounted) {
-                                  if (success) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Claim disetujui!'),
-                                        backgroundColor: Colors.green,
+                                // Wait a bit for bottom sheet to close
+                                await Future.delayed(
+                                  const Duration(milliseconds: 150),
+                                );
+
+                                // Show loading dialog
+                                bool isDialogShowing = true;
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (dialogContext) => PopScope(
+                                    canPop: false,
+                                    child: const Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  ),
+                                );
+
+                                try {
+                                  final success = await claimProvider
+                                      .approveClaim(
+                                        claimId: claim.id,
+                                        token: authProvider.token!,
+                                      );
+
+                                  // Close loading dialog
+                                  if (isDialogShowing && mounted) {
+                                    navigator.pop();
+                                    isDialogShowing = false;
+                                  }
+
+                                  // Refresh pending claims count
+                                  if (mounted) {
+                                    await claimProvider
+                                        .fetchMyPendingClaimsCount(
+                                          authProvider.token!,
+                                        );
+                                  }
+
+                                  if (mounted) {
+                                    scaffoldMessenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          success
+                                              ? 'Claim disetujui! Claimer akan menerima notifikasi.'
+                                              : 'Gagal menyetujui claim',
+                                        ),
+                                        backgroundColor: success
+                                            ? Colors.green
+                                            : Colors.red,
+                                        duration: const Duration(seconds: 3),
                                       ),
                                     );
+                                  }
+                                } catch (e) {
+                                  // Always close loading dialog even on error
+                                  if (isDialogShowing && mounted) {
+                                    navigator.pop();
+                                    isDialogShowing = false;
+                                  }
 
-                                    // Open WhatsApp
-                                    ApiService.launchWhatsApp(
-                                      claim.claimerWhatsapp,
-                                      "Halo ${claim.claimerName}, claim Anda untuk barang '${widget.itemTitle}' telah disetujui. Silakan hubungi saya untuk koordinasi pengambilan barang.",
-                                    );
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Gagal menyetujui claim'),
+                                  if (mounted) {
+                                    scaffoldMessenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text('Error: $e'),
                                         backgroundColor: Colors.red,
                                       ),
                                     );
@@ -280,7 +327,7 @@ class _ClaimRequestsScreenState extends State<ClaimRequestsScreen> {
                                 }
                               },
                               icon: const Icon(Icons.check, size: 18),
-                              label: const Text('Setujui & Hubungi'),
+                              label: const Text('Setujui'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.green,
                                 foregroundColor: Colors.white,
@@ -448,8 +495,9 @@ class _ClaimRequestsScreenState extends State<ClaimRequestsScreen> {
             onPressed: () async {
               if (!formKey.currentState!.validate()) return;
 
-              Navigator.pop(context);
-
+              // Save context and providers before closing dialog
+              final navigator = Navigator.of(context);
+              final scaffoldMessenger = ScaffoldMessenger.of(context);
               final authProvider = Provider.of<AuthProvider>(
                 context,
                 listen: false,
@@ -458,25 +506,69 @@ class _ClaimRequestsScreenState extends State<ClaimRequestsScreen> {
                 context,
                 listen: false,
               );
+              final rejectionText = reasonController.text.trim();
 
-              final success = await claimProvider.rejectClaim(
-                claimId: claim.id,
-                rejectionReason: reasonController.text.trim(),
-                token: authProvider.token!,
+              // Close dialog first
+              navigator.pop();
+
+              // Wait a bit for dialog to close
+              await Future.delayed(const Duration(milliseconds: 150));
+
+              // Show loading overlay
+              bool isDialogShowing = true;
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (dialogContext) => PopScope(
+                  canPop: false,
+                  child: const Center(child: CircularProgressIndicator()),
+                ),
               );
 
-              if (mounted) {
-                if (success) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Claim ditolak'),
-                      backgroundColor: Colors.orange,
+              try {
+                final success = await claimProvider.rejectClaim(
+                  claimId: claim.id,
+                  rejectionReason: rejectionText,
+                  token: authProvider.token!,
+                );
+
+                // Close loading dialog
+                if (isDialogShowing && mounted) {
+                  navigator.pop();
+                  isDialogShowing = false;
+                }
+
+                // Refresh pending claims count
+                if (mounted) {
+                  await claimProvider.fetchMyPendingClaimsCount(
+                    authProvider.token!,
+                  );
+                }
+
+                if (mounted) {
+                  scaffoldMessenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        success
+                            ? 'Claim ditolak. Claimer akan menerima notifikasi.'
+                            : 'Gagal menolak claim',
+                      ),
+                      backgroundColor: success ? Colors.orange : Colors.red,
+                      duration: const Duration(seconds: 3),
                     ),
                   );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Gagal menolak claim'),
+                }
+              } catch (e) {
+                // Always close loading dialog even on error
+                if (isDialogShowing && mounted) {
+                  navigator.pop();
+                  isDialogShowing = false;
+                }
+
+                if (mounted) {
+                  scaffoldMessenger.showSnackBar(
+                    SnackBar(
+                      content: Text('Error: $e'),
                       backgroundColor: Colors.red,
                     ),
                   );
@@ -511,7 +603,7 @@ class _ClaimRequestsScreenState extends State<ClaimRequestsScreen> {
         .length;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: const Color(0xFFF5F5F7),
       appBar: AppBar(
         title: Column(
           children: [

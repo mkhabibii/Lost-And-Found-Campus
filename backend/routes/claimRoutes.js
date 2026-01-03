@@ -21,4 +21,7 @@ router.patch('/:id/approve', auth, claimController.approveClaim);
 // Reject claim
 router.patch('/:id/reject', auth, claimController.rejectClaim);
 
+// Get total pending claims count for all user's items (for navigation badge)
+router.get('/my-pending-count', auth, claimController.getMyPendingClaimsCount);
+
 module.exports = router;

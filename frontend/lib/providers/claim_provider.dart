@@ -165,4 +165,22 @@ class ClaimProvider with ChangeNotifier {
       return 0;
     }
   }
+
+  // Get total pending claims count for all user's items (for navigation badge)
+  int _myPendingClaimsCount = 0;
+  int get myPendingClaimsCount => _myPendingClaimsCount;
+
+  Future<void> fetchMyPendingClaimsCount(String token) async {
+    try {
+      final response = await Dio().get(
+        '${ApiConfig.getBaseUrl()}/claims/my-pending-count',
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+
+      _myPendingClaimsCount = response.data['count'] ?? 0;
+      notifyListeners();
+    } catch (e) {
+      print("❌ Error get my pending claims count: $e");
+    }
+  }
 }

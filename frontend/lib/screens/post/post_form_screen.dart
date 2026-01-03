@@ -234,7 +234,7 @@ class _PostFormScreenState extends State<PostFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: const Color(0xFFF5F5F7),
       appBar: AppBar(
         leading: TextButton(
           onPressed: () => Navigator.pop(context),

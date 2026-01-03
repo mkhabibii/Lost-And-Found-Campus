@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/item_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/notification_provider.dart';
+import '../../providers/claim_provider.dart';
 import '../../config/api_config.dart';
 import '../post/post_selection_screen.dart';
 import '../auth/login_screen.dart';
+import '../notification/notifications_screen.dart';
 import 'item_detail_screen.dart';
 import 'my_posts_screen.dart';
+import '../claim/my_claims_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final int initialIndex;
@@ -17,7 +21,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late int _currentIndex;
   String _searchQuery = '';
   String _selectedStatus = 'Semua';
@@ -37,9 +41,52 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
-    Future.microtask(
-      () => Provider.of<ItemProvider>(context, listen: false).fetchItems(),
-    );
+    WidgetsBinding.instance.addObserver(this);
+
+    Future.microtask(() {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      Provider.of<ItemProvider>(context, listen: false).fetchItems();
+
+      // Fetch notification count, pending claims count, and full notifications
+      if (authProvider.token != null) {
+        _refreshNotificationsAndClaims();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Refresh when app comes back to foreground
+      _refreshNotificationsAndClaims();
+    }
+  }
+
+  Future<void> _refreshNotificationsAndClaims() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (authProvider.token != null) {
+      Provider.of<NotificationProvider>(
+        context,
+        listen: false,
+      ).fetchUnreadCount(authProvider.token!);
+
+      // Fetch full notifications so User B can see them
+      Provider.of<NotificationProvider>(
+        context,
+        listen: false,
+      ).fetchNotifications(authProvider.token!);
+
+      Provider.of<ClaimProvider>(
+        context,
+        listen: false,
+      ).fetchMyPendingClaimsCount(authProvider.token!);
+    }
   }
 
   List<dynamic> _getFilteredItems(List<dynamic> items) {
@@ -73,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: const Color(0xFFF5F5F7),
       body: screens[_currentIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -86,37 +133,107 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
+        child: Consumer<ClaimProvider>(
+          builder: (context, claimProvider, child) {
+            return BottomNavigationBar(
+              currentIndex: _currentIndex,
+              onTap: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+                // Refresh notifications and claims when switching tabs
+                _refreshNotificationsAndClaims();
+              },
+              type: BottomNavigationBarType.fixed,
+              backgroundColor: Colors.white,
+              selectedItemColor: Colors.blue.shade600,
+              unselectedItemColor: Colors.grey.shade500,
+              selectedFontSize: 12,
+              unselectedFontSize: 12,
+              elevation: 0,
+              items: [
+                const BottomNavigationBarItem(
+                  icon: Icon(Icons.home_outlined),
+                  activeIcon: Icon(Icons.home),
+                  label: 'Beranda',
+                ),
+                BottomNavigationBarItem(
+                  icon: Stack(
+                    children: [
+                      const Icon(Icons.article_outlined),
+                      if (claimProvider.myPendingClaimsCount > 0)
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: const BoxDecoration(
+                              color: Colors.red,
+                              shape: BoxShape.circle,
+                            ),
+                            constraints: const BoxConstraints(
+                              minWidth: 16,
+                              minHeight: 16,
+                            ),
+                            child: Text(
+                              claimProvider.myPendingClaimsCount > 9
+                                  ? '9+'
+                                  : claimProvider.myPendingClaimsCount
+                                        .toString(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  activeIcon: Stack(
+                    children: [
+                      const Icon(Icons.article),
+                      if (claimProvider.myPendingClaimsCount > 0)
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: const BoxDecoration(
+                              color: Colors.red,
+                              shape: BoxShape.circle,
+                            ),
+                            constraints: const BoxConstraints(
+                              minWidth: 16,
+                              minHeight: 16,
+                            ),
+                            child: Text(
+                              claimProvider.myPendingClaimsCount > 9
+                                  ? '9+'
+                                  : claimProvider.myPendingClaimsCount
+                                        .toString(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  label: 'Postinganku',
+                ),
+                const BottomNavigationBarItem(
+                  icon: Icon(Icons.person_outline),
+                  activeIcon: Icon(Icons.person),
+                  label: 'Profil',
+                ),
+              ],
+            );
           },
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
-          selectedItemColor: Colors.blue.shade600,
-          unselectedItemColor: Colors.grey.shade500,
-          selectedFontSize: 12,
-          unselectedFontSize: 12,
-          elevation: 0,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'Beranda',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.article_outlined),
-              activeIcon: Icon(Icons.article),
-              label: 'Postinganku',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'Profil',
-            ),
-          ],
         ),
       ),
       floatingActionButton: _currentIndex == 0
@@ -139,7 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final filteredItems = _getFilteredItems(itemProvider.items);
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: const Color(0xFFF5F5F7),
       appBar: AppBar(
         title: Row(
           children: [
@@ -165,6 +282,69 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         actions: [
+          // Notification Bell Icon with Badge
+          Consumer<NotificationProvider>(
+            builder: (context, notificationProvider, child) {
+              return Stack(
+                children: [
+                  IconButton(
+                    onPressed: () async {
+                      // Refresh notifications before opening screen
+                      final authProvider = Provider.of<AuthProvider>(
+                        context,
+                        listen: false,
+                      );
+                      if (authProvider.token != null) {
+                        await notificationProvider.fetchNotifications(
+                          authProvider.token!,
+                        );
+                      }
+
+                      if (mounted) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const NotificationsScreen(),
+                          ),
+                        );
+                      }
+                    },
+                    icon: Icon(
+                      Icons.notifications_outlined,
+                      color: Colors.blue.shade600,
+                    ),
+                  ),
+                  if (notificationProvider.unreadCount > 0)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 18,
+                          minHeight: 18,
+                        ),
+                        child: Text(
+                          notificationProvider.unreadCount > 9
+                              ? '9+'
+                              : notificationProvider.unreadCount.toString(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
           IconButton(
             onPressed: () => itemProvider.fetchItems(),
             icon: Icon(Icons.refresh, color: Colors.blue.shade600),
@@ -497,7 +677,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      _formatDate(item.date),
+                      '${_formatDate(item.createdAt.toIso8601String())}',
                       style: TextStyle(
                         fontSize: 14,
                         color: const Color.fromARGB(255, 0, 0, 0),
@@ -517,7 +697,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final authProvider = Provider.of<AuthProvider>(context);
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: const Color(0xFFF5F5F7),
       appBar: AppBar(
         title: const Text(
           'Profil',
@@ -580,6 +760,30 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 24),
 
           // Menu Items
+          _buildMenuItem(
+            icon: Icons.inventory_2_outlined,
+            title: 'Claim Saya',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const MyClaimsScreen()),
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+          _buildMenuItem(
+            icon: Icons.notifications_outlined,
+            title: 'Notifikasi',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NotificationsScreen(),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 12),
           _buildMenuItem(
             icon: Icons.settings_outlined,
             title: 'Pengaturan',

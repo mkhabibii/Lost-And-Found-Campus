@@ -1,5 +1,6 @@
 const Claim = require('../models/Claim');
 const Item = require('../models/Item');
+const { createNotification } = require('./notificationController');
 
 // Submit new claim
 exports.submitClaim = async (req, res) => {
@@ -67,6 +68,16 @@ exports.submitClaim = async (req, res) => {
         });
 
         await newClaim.save();
+
+        // Create notification for item owner (finder/User A)
+        await createNotification({
+            userId: item.userId,
+            type: 'new_claim',
+            title: '🔔 Claim Baru!',
+            message: `${user.name} mengajukan claim untuk barang "${item.title}". Silakan verifikasi di Postinganku.`,
+            claimId: newClaim._id,
+            itemId: item._id,
+        });
 
         res.status(201).json({
             msg: 'Claim berhasil dikirim! Menunggu verifikasi penemu.',
@@ -148,6 +159,16 @@ exports.approveClaim = async (req, res) => {
         claim.finderResponse = finderResponse || 'Claim disetujui';
         await claim.save();
 
+        // Create notification for claimant
+        await createNotification({
+            userId: claim.claimerId,
+            type: 'claim_approved',
+            title: '✅ Claim Disetujui!',
+            message: `Claim Anda untuk barang "${claim.itemId.title}" telah disetujui. Silakan hubungi penemu untuk koordinasi pengambilan.`,
+            claimId: claim._id,
+            itemId: claim.itemId._id,
+        });
+
         res.json({
             msg: 'Claim berhasil disetujui',
             claim,
@@ -189,6 +210,16 @@ exports.rejectClaim = async (req, res) => {
         claim.rejectionReason = rejectionReason;
         await claim.save();
 
+        // Create notification for claimant
+        await createNotification({
+            userId: claim.claimerId,
+            type: 'claim_rejected',
+            title: '❌ Claim Ditolak',
+            message: `Claim Anda untuk barang "${claim.itemId.title}" ditolak. Alasan: ${rejectionReason}`,
+            claimId: claim._id,
+            itemId: claim.itemId._id,
+        });
+
         res.json({
             msg: 'Claim ditolak',
             claim,
@@ -222,6 +253,28 @@ exports.getClaimCount = async (req, res) => {
         res.json({ count: pendingCount });
     } catch (err) {
         console.error('Error get claim count:', err);
+        res.status(500).json({ msg: 'Server Error' });
+    }
+};
+
+// Get total pending claims count for all user's items (for navigation badge)
+exports.getMyPendingClaimsCount = async (req, res) => {
+    try {
+        const userId = req.user.id;
+
+        // Get all items owned by this user
+        const userItems = await Item.find({ userId });
+        const itemIds = userItems.map(item => item._id);
+
+        // Count all pending claims for these items
+        const pendingCount = await Claim.countDocuments({
+            itemId: { $in: itemIds },
+            status: 'pending',
+        });
+
+        res.json({ count: pendingCount });
+    } catch (err) {
+        console.error('Error get my pending claims count:', err);
         res.status(500).json({ msg: 'Server Error' });
     }
 };

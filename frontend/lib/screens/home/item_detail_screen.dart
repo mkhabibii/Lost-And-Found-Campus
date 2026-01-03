@@ -163,7 +163,7 @@ class ItemDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Diposting ${_formatDate(item.date)}',
+                        'Diposting ${_formatDate(item.createdAt.toIso8601String())}',
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade600,
