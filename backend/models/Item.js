@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const ItemSchema = new mongoose.Schema(
   {
     title: { type: String, required: true },
-    category: { type: String, required: true }, // KTM, Elektronik, dll
+    category: { type: String, required: true }, // ID / KTM, Elektronik, Kunci, Tas / Buku, Dompet / Perhiasan, Sepatu, Lainnya
     status: {
       type: String,
       enum: ["Hilang", "Ditemukan", "Selesai"],

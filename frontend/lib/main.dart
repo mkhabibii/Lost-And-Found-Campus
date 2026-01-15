@@ -5,6 +5,7 @@ import 'providers/auth_provider.dart';
 import 'providers/item_provider.dart';
 import 'providers/claim_provider.dart';
 import 'providers/notification_provider.dart';
+import 'providers/report_provider.dart';
 import 'screens/auth/login_screen.dart';
 
 void main() {
@@ -19,6 +20,8 @@ void main() {
         ChangeNotifierProvider(create: (_) => ClaimProvider()),
         // 4. Daftarkan NotificationProvider untuk urusan notifikasi
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
+        // 5. Daftarkan ReportProvider untuk urusan laporan
+        ChangeNotifierProvider(create: (_) => ReportProvider()),
       ],
       child: const MyApp(),
     ),

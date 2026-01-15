@@ -11,6 +11,7 @@ import '../notification/notifications_screen.dart';
 import 'item_detail_screen.dart';
 import 'my_posts_screen.dart';
 import '../claim/my_claims_screen.dart';
+import '../report/my_reports_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final int initialIndex;
@@ -30,10 +31,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final List<String> _statusOptions = ['Semua', 'Hilang', 'Ditemukan'];
   final List<String> _categoryOptions = [
     'Semua',
-    'KTM',
+    'ID / KTM',
     'Elektronik',
     'Kunci',
-    'Tas/Dompet',
+    'Tas / Buku',
+    'Dompet / Perhiasan',
+    'Sepatu',
     'Lainnya',
   ];
 
@@ -364,7 +367,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 });
               },
               decoration: InputDecoration(
-                hintText: 'Cari kunci, ktm, tas ...',
+                hintText: 'Cari kunci, ktm, tas atau lokasi ...',
                 hintStyle: TextStyle(color: Colors.grey.shade400),
                 prefixIcon: Icon(Icons.search, color: Colors.grey.shade600),
                 filled: true,
@@ -767,6 +770,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const MyClaimsScreen()),
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+          _buildMenuItem(
+            icon: Icons.flag_outlined,
+            title: 'Laporan Saya',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const MyReportsScreen(),
+                ),
               );
             },
           ),

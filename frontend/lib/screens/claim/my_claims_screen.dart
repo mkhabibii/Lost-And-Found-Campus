@@ -50,21 +50,21 @@ class _MyClaimsScreenState extends State<MyClaimsScreen>
     final claimProvider = Provider.of<ClaimProvider>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         title: const Text(
           'Claim Saya',
           style: TextStyle(
-            color: Colors.black87,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+            color: Colors.black,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -74,9 +74,11 @@ class _MyClaimsScreenState extends State<MyClaimsScreen>
           ? _buildEmptyState()
           : RefreshIndicator(
               onRefresh: _loadClaims,
-              child: ListView.builder(
+              child: ListView.separated(
                 padding: const EdgeInsets.all(16),
                 itemCount: claimProvider.myClaims.length,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: 16),
                 itemBuilder: (context, index) {
                   final claim = claimProvider.myClaims[index];
                   return _buildClaimCard(claim);
@@ -117,29 +119,14 @@ class _MyClaimsScreenState extends State<MyClaimsScreen>
   }
 
   Widget _buildClaimCard(claim) {
-    Color statusColor;
-    IconData statusIcon;
-
-    if (claim.isApproved) {
-      statusColor = Colors.green;
-      statusIcon = Icons.check_circle;
-    } else if (claim.isRejected) {
-      statusColor = Colors.red;
-      statusIcon = Icons.cancel;
-    } else {
-      statusColor = Colors.orange;
-      statusIcon = Icons.hourglass_empty;
-    }
-
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
@@ -206,95 +193,88 @@ class _MyClaimsScreenState extends State<MyClaimsScreen>
             ),
           ),
 
-          // Status Badge
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: statusColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: statusColor.withOpacity(0.3)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(statusIcon, size: 16, color: statusColor),
-                const SizedBox(width: 6),
-                Text(
-                  '${claim.statusEmoji} ${claim.statusText}',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: statusColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 12),
+          const Divider(height: 1),
 
           // Content based on status
           if (claim.isPending) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Menunggu verifikasi penemu...',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey.shade600,
-                  fontStyle: FontStyle.italic,
+              padding: const EdgeInsets.all(16),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.hourglass_empty,
+                      size: 20,
+                      color: Colors.orange.shade700,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Menunggu Verifikasi Penemu',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.orange.shade900,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ] else if (claim.isApproved) ...[
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.green.shade50,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.celebration,
-                        size: 20,
-                        color: Colors.green.shade700,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Claim Disetujui!',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.green.shade900,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.green.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle,
+                          size: 20,
+                          color: Colors.green.shade700,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Silakan hubungi penemu untuk koordinasi pengambilan barang.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.green.shade800,
+                        const SizedBox(width: 8),
+                        Text(
+                          'Claim Disetujui!',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.green.shade900,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      'Silakan hubungi penemu untuk koordinasi pengambilan barang.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.green.shade800,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: () {
-                    // Get finder's whatsapp from item
                     ApiService.launchWhatsApp(
                       claim.claimerWhatsapp,
                       "Halo, claim saya untuk barang '${claim.itemTitle}' telah disetujui. Kapan saya bisa mengambil barangnya?",
@@ -305,7 +285,7 @@ class _MyClaimsScreenState extends State<MyClaimsScreen>
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green.shade600,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -314,36 +294,59 @@ class _MyClaimsScreenState extends State<MyClaimsScreen>
               ),
             ),
           ] else if (claim.isRejected) ...[
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.red.shade50,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Alasan Penolakan:',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.red.shade900,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.cancel,
+                          size: 20,
+                          color: Colors.red.shade700,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Ditolak',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.red.shade900,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    claim.rejectionReason ?? 'Tidak disebutkan',
-                    style: TextStyle(fontSize: 13, color: Colors.red.shade800),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      'Alasan Penolakan :',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.red.shade900,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      claim.rejectionReason ?? 'Tidak disebutkan',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.red.shade800,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             if (claim.attemptNumber < 3) ...[
-              const SizedBox(height: 12),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 child: Text(
                   'Anda bisa claim lagi dengan informasi yang lebih lengkap (Percobaan ${claim.attemptNumber}/3)',
                   style: TextStyle(
@@ -355,8 +358,6 @@ class _MyClaimsScreenState extends State<MyClaimsScreen>
               ),
             ],
           ],
-
-          const SizedBox(height: 12),
 
           // Footer - Time
           Container(

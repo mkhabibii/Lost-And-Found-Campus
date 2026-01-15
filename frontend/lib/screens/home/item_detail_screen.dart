@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import '../../models/item_model.dart';
 import '../../config/api_config.dart';
 import '../../services/api_service.dart';
+import '../../providers/auth_provider.dart';
 import '../claim/claim_form_screen.dart';
+import '../report/report_form_screen.dart';
 
 class ItemDetailScreen extends StatelessWidget {
   final ItemModel item;
@@ -32,6 +35,31 @@ class ItemDetailScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
+          // Report button (only show if not own post)
+          Consumer<AuthProvider>(
+            builder: (context, authProvider, child) {
+              // Only show report button if user is logged in and it's not their post
+              if (authProvider.userId != null &&
+                  authProvider.userId != item.userId) {
+                return IconButton(
+                  icon: const Icon(Icons.flag_outlined, color: Colors.red),
+                  tooltip: 'Laporkan Postingan',
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ReportFormScreen(
+                          itemId: item.id,
+                          itemTitle: item.title,
+                        ),
+                      ),
+                    );
+                  },
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.share, color: Colors.black),
             onPressed: () {
@@ -268,17 +296,19 @@ class ItemDetailScreen extends StatelessWidget {
                         },
                         icon: Icon(
                           Icons.chat_bubble_outline,
-                          color: Colors.blue.shade600,
+                          color: Colors.white,
                         ),
                         label: Text(
-                          'Contact Finder',
+                          'Hubungi Pemilik',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: Colors.blue.shade600,
+                            color: Colors.white,
                           ),
                         ),
-                        style: OutlinedButton.styleFrom(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blue.shade600,
+                          elevation: 0,
                           side: BorderSide(
                             color: Colors.blue.shade600,
                             width: 2,
