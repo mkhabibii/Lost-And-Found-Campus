@@ -22,35 +22,35 @@ class NotificationProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      print("🔔 Fetching notifications...");
-      print("📍 URL: ${ApiConfig.getBaseUrl()}/notifications");
-      print("🔑 Token: ${token.substring(0, 20)}...");
+      print("Fetching notifications...");
+      print("URL: ${ApiConfig.getBaseUrl()}/notifications");
+      print("Token: ${token.substring(0, 20)}...");
 
       final response = await Dio().get(
         '${ApiConfig.getBaseUrl()}/notifications',
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
 
-      print("✅ Response status: ${response.statusCode}");
-      print("📦 Response data type: ${response.data.runtimeType}");
-      print("📦 Response data: ${response.data}");
+      print("Response status: ${response.statusCode}");
+      print("Response data type: ${response.data.runtimeType}");
+      print("Response data: ${response.data}");
 
       final List<dynamic> data = response.data;
-      print("📊 Total notifications: ${data.length}");
+      print("Total notifications: ${data.length}");
 
       _notifications = data
           .map((json) => NotificationModel.fromJson(json))
           .toList();
 
-      print("✅ Parsed ${_notifications.length} notifications");
+      print("Parsed ${_notifications.length} notifications");
 
       // Update unread count
       _unreadCount = _notifications.where((n) => !n.isRead).length;
-      print("🔔 Unread count: $_unreadCount");
+      print("Unread count: $_unreadCount");
     } catch (e) {
-      print("❌ Error fetch notifications: $e");
+      print("Error fetch notifications: $e");
       if (e is DioException) {
-        print("❌ DioException details:");
+        print("DioException details:");
         print("   Status code: ${e.response?.statusCode}");
         print("   Response data: ${e.response?.data}");
         print("   Error message: ${e.message}");
@@ -72,7 +72,7 @@ class NotificationProvider with ChangeNotifier {
       _unreadCount = response.data['count'] ?? 0;
       notifyListeners();
     } catch (e) {
-      print("❌ Error fetch unread count: $e");
+      print("Error fetch unread count: $e");
     }
   }
 
@@ -98,7 +98,7 @@ class NotificationProvider with ChangeNotifier {
       }
       return false;
     } catch (e) {
-      print("❌ Error mark as read: $e");
+      print("Error mark as read: $e");
       return false;
     }
   }
@@ -133,7 +133,7 @@ class NotificationProvider with ChangeNotifier {
       }
       return false;
     } catch (e) {
-      print("❌ Error mark all as read: $e");
+      print("Error mark all as read: $e");
       return false;
     }
   }

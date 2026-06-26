@@ -3,7 +3,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config/api_config.dart';
 
 class ApiService {
-  // Gunakan konfigurasi dinamis berdasarkan platform
   static final String baseUrl = ApiConfig.getBaseUrl();
 
   final Dio _dio = Dio(
@@ -50,25 +49,15 @@ class ApiService {
 
   // Fungsi untuk membuka WhatsApp dengan pesan tertentu
   static Future<void> launchWhatsApp(String phone, String message) async {
-    // Clean dan format nomor WhatsApp
     String formattedPhone = phone.trim();
 
-    // Hapus semua karakter non-digit kecuali + di awal
     formattedPhone = formattedPhone.replaceAll(RegExp(r'[^\d+]'), '');
-
-    // Handle berbagai format input:
-    // +6281234567890 -> 6281234567890
-    // 6281234567890 -> 6281234567890
-    // 081234567890 -> 6281234567890
     if (formattedPhone.startsWith('+62')) {
-      formattedPhone = formattedPhone.substring(1); // Hapus +
+      formattedPhone = formattedPhone.substring(1);
     } else if (formattedPhone.startsWith('62')) {
-      // Sudah benar, tidak perlu diubah
     } else if (formattedPhone.startsWith('0')) {
       formattedPhone = '62${formattedPhone.substring(1)}';
-    } else {
-      // Jika format tidak dikenali, assume sudah benar
-    }
+    } else {}
 
     print("📱 Original phone: $phone");
     print("📱 Formatted phone: $formattedPhone");

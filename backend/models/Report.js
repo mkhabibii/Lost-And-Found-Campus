@@ -28,7 +28,7 @@ const ReportSchema = new mongoose.Schema({
         maxlength: 500
     },
     proofImage: {
-        type: String // Path ke screenshot bukti (optional)
+        type: String
     },
     status: {
         type: String,
@@ -36,18 +36,18 @@ const ReportSchema = new mongoose.Schema({
         default: 'Pending'
     },
     adminNote: {
-        type: String // Catatan dari admin saat review
+        type: String
     },
     reviewedBy: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User' // Admin yang review
+        ref: 'User'
     },
     reviewedAt: {
         type: Date
     }
 }, { timestamps: true });
 
-// Index untuk query yang sering dipakai
+
 ReportSchema.index({ reporterId: 1, createdAt: -1 });
 ReportSchema.index({ status: 1, createdAt: -1 });
 ReportSchema.index({ reportedItemId: 1 });

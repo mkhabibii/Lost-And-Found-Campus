@@ -3,7 +3,6 @@ const Item = require('../models/Item');
 const Report = require('../models/Report');
 const Claim = require('../models/Claim');
 
-// Get all users dengan pagination dan filter
 exports.getAllUsers = async (req, res) => {
     try {
         const { role, status, search, page = 1, limit = 20 } = req.query;
@@ -27,7 +26,7 @@ exports.getAllUsers = async (req, res) => {
         const skip = (page - 1) * limit;
 
         const users = await User.find(filter)
-            .select('-password') // Jangan kirim password
+            .select('-password') 
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(parseInt(limit));
@@ -165,8 +164,6 @@ exports.deleteUser = async (req, res) => {
         user.bannedAt = new Date();
         await user.save();
 
-        // Optional: Hard delete
-        // await User.findByIdAndDelete(id);
 
         res.json({ msg: 'User berhasil dihapus' });
     } catch (error) {
@@ -175,7 +172,7 @@ exports.deleteUser = async (req, res) => {
     }
 };
 
-// Get dashboard statistics
+// dashboard statistics
 exports.getDashboardStats = async (req, res) => {
     try {
         // User statistics

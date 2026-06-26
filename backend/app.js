@@ -13,10 +13,9 @@ const path = require("path");
 dotenv.config();
 const app = express();
 
-// CORS Configuration - Support untuk multipart/form-data
 app.use(
   cors({
-    origin: "*", // Mengizinkan semua domain (termasuk localhost flutter)
+    origin: "*", 
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
     exposedHeaders: ["Authorization"],
@@ -54,4 +53,4 @@ app.use("/api/reports", reportRoutes);
 app.use("/api/admin", adminRoutes);
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`🚀 Server di http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`Server di http://localhost:${PORT}`));

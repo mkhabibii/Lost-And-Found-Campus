@@ -12,15 +12,15 @@ void main() {
   runApp(
     MultiProvider(
       providers: [
-        // 1. Daftarkan AuthProvider untuk urusan login/token
+        // AuthProvider untuk login/token
         ChangeNotifierProvider(create: (_) => AuthProvider()),
-        // 2. Daftarkan ItemProvider untuk urusan data barang
+        // ItemProvider untuk data barang
         ChangeNotifierProvider(create: (_) => ItemProvider()),
-        // 3. Daftarkan ClaimProvider untuk urusan claim barang
+        // ClaimProvider untuk claim barang
         ChangeNotifierProvider(create: (_) => ClaimProvider()),
-        // 4. Daftarkan NotificationProvider untuk urusan notifikasi
+        // NotificationProvider untuk notifikasi
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
-        // 5. Daftarkan ReportProvider untuk urusan laporan
+        // ReportProvider untuk laporan
         ChangeNotifierProvider(create: (_) => ReportProvider()),
       ],
       child: const MyApp(),
@@ -36,7 +36,6 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Lost & Found Kampus',
       debugShowCheckedModeBanner: false,
-      // Tambahkan localization delegates untuk bahasa Indonesia
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -46,7 +45,7 @@ class MyApp extends StatelessWidget {
         Locale('id', 'ID'), // Indonesian
         Locale('en', 'US'), // English
       ],
-      locale: const Locale('id', 'ID'), // Set default locale to Indonesian
+      locale: const Locale('id', 'ID'),
       theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
       home: const LoginScreen(),
     );

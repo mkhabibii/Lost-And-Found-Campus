@@ -5,7 +5,7 @@ const auth = require('../middleware/authMiddleware');
 const adminMiddleware = require('../middleware/adminMiddleware');
 
 // Semua routes memerlukan login + admin role
-router.use(auth);
+// adminMiddleware sudah handle auth verification, tidak perlu auth middleware lagi
 router.use(adminMiddleware);
 
 // User management

@@ -35,7 +35,7 @@ class AuthProvider with ChangeNotifier {
         await prefs.setString('userEmail', _user!['email'] ?? '');
       }
 
-      print("✅ Login success - User ID: ${_user?['id']}");
+      print("Login success - User ID: ${_user?['id']}");
 
       notifyListeners();
     } catch (e) {
@@ -61,7 +61,7 @@ class AuthProvider with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
 
     if (!prefs.containsKey('token')) {
-      print("⚠️ No token found");
+      print("No token found");
       return;
     }
 
@@ -74,7 +74,7 @@ class AuthProvider with ChangeNotifier {
 
     if (userId != null) {
       _user = {'id': userId, 'name': userName ?? '', 'email': userEmail ?? ''};
-      print("✅ Auto-login success - User ID: $userId");
+      print("Auto-login success - User ID: $userId");
     } else {
       // Jika tidak ada user data tersimpan, coba fetch dari server
       await _fetchUserData();
@@ -104,11 +104,11 @@ class AuthProvider with ChangeNotifier {
           await prefs.setString('userEmail', _user!['email'] ?? '');
         }
 
-        print("✅ User data fetched - User ID: ${_user?['id']}");
+        print("User data fetched - User ID: ${_user?['id']}");
         notifyListeners();
       }
     } catch (e) {
-      print("❌ Error fetching user data: $e");
+      print("Error fetching user data: $e");
       // Jika gagal fetch user data, logout
       await logout();
     }

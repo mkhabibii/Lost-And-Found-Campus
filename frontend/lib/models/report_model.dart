@@ -13,7 +13,7 @@ class Report {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  // Populated fields (optional)
+  // Populated fields 
   final ReportedItem? reportedItem;
   final ReportedUser? reportedUser;
   final ReviewedByUser? reviewedByUser;
@@ -93,7 +93,7 @@ class Report {
   }
 }
 
-// Helper class untuk reported item (populated)
+// Helper class untuk reported item 
 class ReportedItem {
   final String id;
   final String title;
@@ -120,7 +120,7 @@ class ReportedItem {
   }
 }
 
-// Helper class untuk reported user (populated)
+// Helper class untuk reported user
 class ReportedUser {
   final String id;
   final String name;
@@ -137,7 +137,7 @@ class ReportedUser {
   }
 }
 
-// Helper class untuk reviewed by user (populated)
+// Helper class untuk reviewed by user
 class ReviewedByUser {
   final String id;
   final String name;

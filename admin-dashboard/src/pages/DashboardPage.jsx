@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
     Grid,
-    Paper,
     Typography,
     Box,
     Card,
@@ -13,52 +12,64 @@ import {
     Article,
     Flag,
     CheckCircle,
-    TrendingUp,
 } from '@mui/icons-material';
-import {
-    BarChart,
-    Bar,
-    PieChart,
-    Pie,
-    Cell,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    Legend,
-    ResponsiveContainer,
-} from 'recharts';
 import { dashboardAPI } from '../services/apiServices';
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
-
-function StatCard({ title, value, icon, color, subtitle }) {
+function StatCard({ title, value, icon, gradient, subtitle }) {
     return (
-        <Card elevation={2}>
-            <CardContent>
-                <Box display="flex" justifyContent="space-between" alignItems="center">
-                    <Box>
-                        <Typography color="text.secondary" variant="body2" gutterBottom>
+        <Card
+            elevation={0}
+            sx={{
+                height: '100%',
+                borderRadius: 3,
+                background: gradient,
+                color: 'white',
+                transition: 'all 0.3s',
+                '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 12px 24px rgba(0,0,0,0.15)',
+                },
+            }}
+        >
+            <CardContent sx={{ p: 3 }}>
+                <Box display="flex" justifyContent="space-between" alignItems="flex-start">
+                    <Box flex={1}>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                opacity: 0.9,
+                                fontWeight: 500,
+                                mb: 1,
+                            }}
+                        >
                             {title}
                         </Typography>
-                        <Typography variant="h4" fontWeight="bold">
+                        <Typography
+                            variant="h3"
+                            fontWeight="bold"
+                            sx={{ mb: 1 }}
+                        >
                             {value}
                         </Typography>
                         {subtitle && (
-                            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                            <Typography
+                                variant="body2"
+                                sx={{ opacity: 0.8 }}
+                            >
                                 {subtitle}
                             </Typography>
                         )}
                     </Box>
                     <Box
                         sx={{
-                            width: 60,
-                            height: 60,
+                            width: 64,
+                            height: 64,
                             borderRadius: 2,
-                            backgroundColor: `${color}20`,
+                            backgroundColor: 'rgba(255, 255, 255, 0.2)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
+                            backdropFilter: 'blur(10px)',
                         }}
                     >
                         {icon}
@@ -78,7 +89,7 @@ export default function DashboardPage() {
     if (isLoading) {
         return (
             <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-                <CircularProgress />
+                <CircularProgress size={48} />
             </Box>
         );
     }
@@ -91,190 +102,225 @@ export default function DashboardPage() {
         );
     }
 
-    // Prepare data for charts
-    const postsByCategory = stats?.posts?.byCategory?.map((item) => ({
-        name: item._id,
-        value: item.count,
-    })) || [];
-
-    const reportsByCategory = stats?.reports?.byCategory?.map((item) => ({
-        name: item._id,
-        value: item.count,
-    })) || [];
-
-    const statusData = [
-        { name: 'Pending', value: stats?.reports?.pending || 0 },
-        { name: 'Reviewed', value: stats?.reports?.reviewed || 0 },
-        { name: 'Resolved', value: stats?.reports?.resolved || 0 },
-        { name: 'Rejected', value: stats?.reports?.rejected || 0 },
-    ];
-
     return (
         <Box>
-            <Typography variant="h4" fontWeight="bold" gutterBottom>
-                Dashboard
-            </Typography>
-            <Typography variant="body1" color="text.secondary" paragraph>
-                Welcome to Lost & Found Campus Admin Dashboard
-            </Typography>
+            <Box sx={{ mb: 4 }}>
+                <Typography
+                    variant="h4"
+                    fontWeight="bold"
+                    sx={{
+                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        backgroundClip: 'text',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                        mb: 1,
+                    }}
+                >
+                    Dasboard
+                </Typography>
+                <Typography variant="body1" color="text.secondary">
+                    Selamat Datang di Dasbor Admin Lost & Found Kampus
+                </Typography>
+            </Box>
 
-            {/* Stats Cards */}
+            {/* Main Stats Cards */}
             <Grid container spacing={3} sx={{ mb: 4 }}>
-                <Grid item xs={12} sm={6} md={3}>
+                <Grid item xs={12} sm={6} lg={3}>
                     <StatCard
-                        title="Total Users"
+                        title="Total Pengguna"
                         value={stats?.users?.total || 0}
-                        subtitle={`${stats?.users?.active || 0} active`}
-                        icon={<People sx={{ fontSize: 32, color: '#0088FE' }} />}
-                        color="#0088FE"
+                        subtitle={`${stats?.users?.active || 0} pengguna aktif`}
+                        icon={<People sx={{ fontSize: 36, color: 'white' }} />}
+                        gradient="linear-gradient(135deg, #5B7C99 0%, #4A6B85 100%)"
                     />
                 </Grid>
-                <Grid item xs={12} sm={6} md={3}>
+                <Grid item xs={12} sm={6} lg={3}>
                     <StatCard
-                        title="Total Posts"
+                        title="Total Postingan"
                         value={stats?.posts?.total || 0}
-                        subtitle={`${stats?.posts?.recent || 0} this month`}
-                        icon={<Article sx={{ fontSize: 32, color: '#00C49F' }} />}
-                        color="#00C49F"
+                        subtitle={`${stats?.posts?.recent || 0} postingan bulan ini`}
+                        icon={<Article sx={{ fontSize: 36, color: 'white' }} />}
+                        gradient="linear-gradient(135deg, #6B8CAE 0%, #5A7B9D 100%)"
                     />
                 </Grid>
-                <Grid item xs={12} sm={6} md={3}>
+                <Grid item xs={12} sm={6} lg={3}>
                     <StatCard
-                        title="Pending Reports"
+                        title="Laporan Pending"
                         value={stats?.reports?.pending || 0}
-                        subtitle={`${stats?.reports?.total || 0} total reports`}
-                        icon={<Flag sx={{ fontSize: 32, color: '#FFBB28' }} />}
-                        color="#FFBB28"
+                        subtitle={`${stats?.reports?.total || 0} total laporan`}
+                        icon={<Flag sx={{ fontSize: 36, color: 'white' }} />}
+                        gradient="linear-gradient(135deg, #7A9BB8 0%, #6989A6 100%)"
                     />
                 </Grid>
-                <Grid item xs={12} sm={6} md={3}>
+                <Grid item xs={12} sm={6} lg={3}>
                     <StatCard
-                        title="Total Claims"
+                        title="Total Klaim"
                         value={stats?.claims?.total || 0}
-                        subtitle={`${stats?.claims?.approved || 0} approved`}
-                        icon={<CheckCircle sx={{ fontSize: 32, color: '#FF8042' }} />}
-                        color="#FF8042"
+                        subtitle={`${stats?.claims?.approved || 0} klaim disetujui`}
+                        icon={<CheckCircle sx={{ fontSize: 36, color: 'white' }} />}
+                        gradient="linear-gradient(135deg, #8AAAC2 0%, #7898B0 100%)"
                     />
                 </Grid>
             </Grid>
 
-            {/* Charts */}
+            {/* Additional Stats Grid */}
             <Grid container spacing={3}>
-                {/* Posts by Category */}
-                <Grid item xs={12} md={6}>
-                    <Paper elevation={2} sx={{ p: 3 }}>
-                        <Typography variant="h6" fontWeight="bold" gutterBottom>
-                            Posts by Category
+                <Grid item xs={12} md={6} lg={3}>
+                    <Card
+                        elevation={0}
+                        sx={{
+                            borderRadius: 3,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            p: 3,
+                            textAlign: 'center',
+                            transition: 'all 0.3s',
+                            '&:hover': {
+                                borderColor: 'primary.main',
+                                boxShadow: '0 4px 12px rgba(102, 126, 234, 0.15)',
+                            },
+                        }}
+                    >
+                        <Typography variant="h4" fontWeight="bold" color="primary.main" sx={{ mb: 1 }}>
+                            {stats?.posts?.lost || 0}
                         </Typography>
-                        <ResponsiveContainer width="100%" height={300}>
-                            <PieChart>
-                                <Pie
-                                    data={postsByCategory}
-                                    cx="50%"
-                                    cy="50%"
-                                    labelLine={false}
-                                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                                    outerRadius={80}
-                                    fill="#8884d8"
-                                    dataKey="value"
-                                >
-                                    {postsByCategory.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                                    ))}
-                                </Pie>
-                                <Tooltip />
-                            </PieChart>
-                        </ResponsiveContainer>
-                    </Paper>
-                </Grid>
-
-                {/* Reports Status */}
-                <Grid item xs={12} md={6}>
-                    <Paper elevation={2} sx={{ p: 3 }}>
-                        <Typography variant="h6" fontWeight="bold" gutterBottom>
-                            Reports Status
+                        <Typography variant="body2" color="text.secondary" fontWeight="500">
+                            Barang Hilang
                         </Typography>
-                        <ResponsiveContainer width="100%" height={300}>
-                            <BarChart data={statusData}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="name" />
-                                <YAxis />
-                                <Tooltip />
-                                <Legend />
-                                <Bar dataKey="value" fill="#8884d8" />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </Paper>
+                    </Card>
                 </Grid>
+                <Grid item xs={12} md={6} lg={3}>
+                    <Card
+                        elevation={0}
+                        sx={{
+                            borderRadius: 3,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            p: 3,
+                            textAlign: 'center',
+                            transition: 'all 0.3s',
+                            '&:hover': {
+                                borderColor: 'success.main',
+                                boxShadow: '0 4px 12px rgba(67, 233, 123, 0.15)',
+                            },
+                        }}
+                    >
+                        <Typography variant="h4" fontWeight="bold" color="success.main" sx={{ mb: 1 }}>
+                            {stats?.posts?.found || 0}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary" fontWeight="500">
+                            Barang Ditemukan
+                        </Typography>
+                    </Card>
+                </Grid>
+                <Grid item xs={12} md={6} lg={3}>
+                    <Card
+                        elevation={0}
+                        sx={{
+                            borderRadius: 3,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            p: 3,
+                            textAlign: 'center',
+                            transition: 'all 0.3s',
+                            '&:hover': {
+                                borderColor: 'info.main',
+                                boxShadow: '0 4px 12px rgba(79, 172, 254, 0.15)',
+                            },
+                        }}
+                    >
+                        <Typography variant="h4" fontWeight="bold" color="info.main" sx={{ mb: 1 }}>
+                            {stats?.posts?.completed || 0}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary" fontWeight="500">
+                            Selesai
+                        </Typography>
+                    </Card>
+                </Grid>
+                <Grid item xs={12} md={6} lg={3}>
+                    <Card
+                        elevation={0}
+                        sx={{
+                            borderRadius: 3,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            p: 3,
+                            textAlign: 'center',
+                            transition: 'all 0.3s',
+                            '&:hover': {
+                                borderColor: 'warning.main',
+                                boxShadow: '0 4px 12px rgba(245, 87, 108, 0.15)',
+                            },
+                        }}
+                    >
+                        <Typography variant="h4" fontWeight="bold" color="warning.main" sx={{ mb: 1 }}>
+                            {stats?.users?.banned || 0}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary" fontWeight="500">
+                            Pengguna Diblokir
+                        </Typography>
+                    </Card>
+                </Grid>
+            </Grid>
 
-                {/* Reports by Category */}
+            {/* Report Status Summary */}
+            <Grid container spacing={3} sx={{ mt: 1 }}>
                 <Grid item xs={12}>
-                    <Paper elevation={2} sx={{ p: 3 }}>
-                        <Typography variant="h6" fontWeight="bold" gutterBottom>
-                            Reports by Category
+                    <Card
+                        elevation={0}
+                        sx={{
+                            borderRadius: 3,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            p: 3,
+                        }}
+                    >
+                        <Typography variant="h6" fontWeight="bold" sx={{ mb: 3 }}>
+                            Ringkasan Status Laporan
                         </Typography>
-                        <ResponsiveContainer width="100%" height={300}>
-                            <BarChart data={reportsByCategory}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="name" />
-                                <YAxis />
-                                <Tooltip />
-                                <Legend />
-                                <Bar dataKey="count" fill="#82ca9d" />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </Paper>
-                </Grid>
-
-                {/* Quick Stats */}
-                <Grid item xs={12}>
-                    <Paper elevation={2} sx={{ p: 3 }}>
-                        <Typography variant="h6" fontWeight="bold" gutterBottom>
-                            Quick Statistics
-                        </Typography>
-                        <Grid container spacing={2} sx={{ mt: 1 }}>
-                            <Grid item xs={12} sm={6} md={3}>
-                                <Box textAlign="center">
-                                    <Typography variant="h5" fontWeight="bold" color="primary">
-                                        {stats?.posts?.lost || 0}
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        Lost Items
-                                    </Typography>
-                                </Box>
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={3}>
-                                <Box textAlign="center">
-                                    <Typography variant="h5" fontWeight="bold" color="success.main">
-                                        {stats?.posts?.found || 0}
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        Found Items
-                                    </Typography>
-                                </Box>
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={3}>
-                                <Box textAlign="center">
-                                    <Typography variant="h5" fontWeight="bold" color="info.main">
-                                        {stats?.posts?.completed || 0}
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        Completed
-                                    </Typography>
-                                </Box>
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={3}>
+                        <Grid container spacing={2}>
+                            <Grid item xs={6} sm={3}>
                                 <Box textAlign="center">
                                     <Typography variant="h5" fontWeight="bold" color="warning.main">
-                                        {stats?.users?.banned || 0}
+                                        {stats?.reports?.pending || 0}
                                     </Typography>
                                     <Typography variant="body2" color="text.secondary">
-                                        Banned Users
+                                        Pending
+                                    </Typography>
+                                </Box>
+                            </Grid>
+                            <Grid item xs={6} sm={3}>
+                                <Box textAlign="center">
+                                    <Typography variant="h5" fontWeight="bold" color="info.main">
+                                        {stats?.reports?.reviewed || 0}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        Ditinjau
+                                    </Typography>
+                                </Box>
+                            </Grid>
+                            <Grid item xs={6} sm={3}>
+                                <Box textAlign="center">
+                                    <Typography variant="h5" fontWeight="bold" color="success.main">
+                                        {stats?.reports?.resolved || 0}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        Diselesaikan
+                                    </Typography>
+                                </Box>
+                            </Grid>
+                            <Grid item xs={6} sm={3}>
+                                <Box textAlign="center">
+                                    <Typography variant="h5" fontWeight="bold" color="error.main">
+                                        {stats?.reports?.rejected || 0}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        Ditolak
                                     </Typography>
                                 </Box>
                             </Grid>
                         </Grid>
-                    </Paper>
+                    </Card>
                 </Grid>
             </Grid>
         </Box>

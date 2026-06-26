@@ -75,14 +75,14 @@ export default function PostsPage() {
         mutationFn: ({ id, reason }) => postsAPI.delete(id, reason),
         onSuccess: () => {
             queryClient.invalidateQueries(['posts']);
-            setSnackbar({ open: true, message: 'Post deleted successfully', severity: 'success' });
+            setSnackbar({ open: true, message: 'Postingan berhasil dihapus', severity: 'success' });
             setDeleteDialogOpen(false);
             setDeleteReason('');
         },
         onError: (error) => {
             setSnackbar({
                 open: true,
-                message: error.response?.data?.msg || 'Failed to delete post',
+                message: error.response?.data?.msg || 'Gagal menghapus postingan',
                 severity: 'error'
             });
         },
@@ -127,19 +127,49 @@ export default function PostsPage() {
 
     return (
         <Box>
-            <Typography variant="h4" fontWeight="bold" gutterBottom>
-                Post Management
-            </Typography>
+            <Box sx={{ mb: 4 }}>
+                <Typography
+                    variant="h4"
+                    fontWeight="bold"
+                    sx={{
+                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        backgroundClip: 'text',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                        mb: 1,
+                    }}
+                >
+                    Manajemen Postingan
+                </Typography>
+                <Typography variant="body1" color="text.secondary">
+                    Kelola dan pantau semua postingan barang hilang & ditemukan
+                </Typography>
+            </Box>
 
             {/* Filters */}
-            <Paper elevation={2} sx={{ p: 2, mb: 3 }}>
+            <Paper
+                elevation={0}
+                sx={{
+                    p: 3,
+                    mb: 3,
+                    borderRadius: 3,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    width: '100%',
+                    maxWidth: '100%',
+                }}>
                 <Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
                     <TextField
-                        placeholder="Search by title or location..."
+                        placeholder="Cari berdasarkan judul atau lokasi..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         size="small"
-                        sx={{ minWidth: 300 }}
+                        sx={{
+                            minWidth: 300,
+                            '& .MuiOutlinedInput-root': {
+                                borderRadius: 2,
+                            },
+                        }}
                         InputProps={{
                             startAdornment: <Search sx={{ mr: 1, color: 'text.secondary' }} />,
                         }}
@@ -150,21 +180,23 @@ export default function PostsPage() {
                             value={statusFilter}
                             label="Status"
                             onChange={(e) => setStatusFilter(e.target.value)}
+                            sx={{ borderRadius: 2 }}
                         >
-                            <MenuItem value="All">All</MenuItem>
+                            <MenuItem value="All">Semua</MenuItem>
                             <MenuItem value="Hilang">Hilang</MenuItem>
                             <MenuItem value="Ditemukan">Ditemukan</MenuItem>
                             <MenuItem value="Selesai">Selesai</MenuItem>
                         </Select>
                     </FormControl>
                     <FormControl size="small" sx={{ minWidth: 150 }}>
-                        <InputLabel>Category</InputLabel>
+                        <InputLabel>Kategori</InputLabel>
                         <Select
                             value={categoryFilter}
-                            label="Category"
+                            label="Kategori"
                             onChange={(e) => setCategoryFilter(e.target.value)}
+                            sx={{ borderRadius: 2 }}
                         >
-                            <MenuItem value="All">All</MenuItem>
+                            <MenuItem value="All">Semua</MenuItem>
                             <MenuItem value="ID/KTM">ID/KTM</MenuItem>
                             <MenuItem value="Elektronik">Elektronik</MenuItem>
                             <MenuItem value="Kunci">Kunci</MenuItem>
@@ -174,26 +206,45 @@ export default function PostsPage() {
                             <MenuItem value="Lainnya">Lainnya</MenuItem>
                         </Select>
                     </FormControl>
-                    <IconButton onClick={() => refetch()} color="primary">
+                    <IconButton
+                        onClick={() => refetch()}
+                        sx={{
+                            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                            color: 'white',
+                            '&:hover': {
+                                background: 'linear-gradient(135deg, #764ba2 0%, #667eea 100%)',
+                            },
+                        }}
+                    >
                         <Refresh />
                     </IconButton>
                 </Box>
             </Paper>
 
             {/* Table */}
-            <Paper elevation={2}>
+            <Paper
+                elevation={0}
+                sx={{
+                    borderRadius: 3,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    overflow: 'hidden',
+                    width: '100%',
+                    maxWidth: '100%',
+                }}
+            >
                 <TableContainer>
                     <Table>
                         <TableHead>
-                            <TableRow sx={{ backgroundColor: 'grey.100' }}>
-                                <TableCell><strong>Title</strong></TableCell>
-                                <TableCell><strong>Category</strong></TableCell>
-                                <TableCell><strong>Status</strong></TableCell>
-                                <TableCell><strong>Location</strong></TableCell>
-                                <TableCell><strong>Posted By</strong></TableCell>
-                                <TableCell><strong>Reports</strong></TableCell>
-                                <TableCell><strong>Date</strong></TableCell>
-                                <TableCell align="center"><strong>Actions</strong></TableCell>
+                            <TableRow sx={{ backgroundColor: '#f8f9fa' }}>
+                                <TableCell sx={{ fontWeight: 600 }}>Judul</TableCell>
+                                <TableCell sx={{ fontWeight: 600 }}>Kategori</TableCell>
+                                <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
+                                <TableCell sx={{ fontWeight: 600 }}>Lokasi</TableCell>
+                                <TableCell sx={{ fontWeight: 600 }}>Diposting Oleh</TableCell>
+                                <TableCell sx={{ fontWeight: 600 }}>Laporan</TableCell>
+                                <TableCell sx={{ fontWeight: 600 }}>Tanggal</TableCell>
+                                <TableCell align="center" sx={{ fontWeight: 600 }}>Aksi</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -206,13 +257,13 @@ export default function PostsPage() {
                             ) : error ? (
                                 <TableRow>
                                     <TableCell colSpan={8} align="center">
-                                        <Alert severity="error">Error loading posts: {error.message}</Alert>
+                                        <Alert severity="error">Gagal memuat postingan: {error.message}</Alert>
                                     </TableCell>
                                 </TableRow>
                             ) : data?.posts?.length === 0 ? (
                                 <TableRow>
                                     <TableCell colSpan={8} align="center">
-                                        <Typography color="text.secondary">No posts found</Typography>
+                                        <Typography color="text.secondary">Tidak ada postingan ditemukan</Typography>
                                     </TableCell>
                                 </TableRow>
                             ) : (
@@ -220,12 +271,17 @@ export default function PostsPage() {
                                     <TableRow key={post._id} hover>
                                         <TableCell>{post.title}</TableCell>
                                         <TableCell>
-                                            <Chip label={post.category} size="small" />
+                                            <Chip
+                                                label={post.category}
+                                                size="small"
+                                                sx={{ borderRadius: 2, fontWeight: 500 }}
+                                            />
                                         </TableCell>
                                         <TableCell>
                                             <Chip
                                                 label={post.status}
                                                 size="small"
+                                                sx={{ borderRadius: 2, fontWeight: 500 }}
                                                 color={getStatusColor(post.status)}
                                             />
                                         </TableCell>
@@ -247,7 +303,7 @@ export default function PostsPage() {
                                                     size="small"
                                                     color="info"
                                                     onClick={() => handleViewDetail(post)}
-                                                    title="View Details"
+                                                    title="Lihat Detail"
                                                 >
                                                     <Visibility />
                                                 </IconButton>
@@ -255,7 +311,7 @@ export default function PostsPage() {
                                                     size="small"
                                                     color="error"
                                                     onClick={() => handleOpenDelete(post)}
-                                                    title="Delete Post"
+                                                    title="Hapus Postingan"
                                                 >
                                                     <Delete />
                                                 </IconButton>
@@ -280,7 +336,7 @@ export default function PostsPage() {
 
             {/* Detail Dialog */}
             <Dialog open={detailDialogOpen} onClose={() => setDetailDialogOpen(false)} maxWidth="md" fullWidth>
-                <DialogTitle>Post Details</DialogTitle>
+                <DialogTitle>Detail Postingan</DialogTitle>
                 <DialogContent>
                     {selectedPost && (
                         <Grid container spacing={2}>
@@ -299,54 +355,54 @@ export default function PostsPage() {
                             <Grid item xs={12} md={6}>
                                 <Typography variant="h6">{selectedPost.title}</Typography>
                                 <Box sx={{ mt: 2 }}>
-                                    <Typography variant="body2"><strong>Category:</strong> {selectedPost.category}</Typography>
+                                    <Typography variant="body2"><strong>Kategori:</strong> {selectedPost.category}</Typography>
                                     <Typography variant="body2" sx={{ mt: 1 }}><strong>Status:</strong> <Chip label={selectedPost.status} size="small" color={getStatusColor(selectedPost.status)} /></Typography>
-                                    <Typography variant="body2" sx={{ mt: 1 }}><strong>Location:</strong> {selectedPost.location}</Typography>
-                                    <Typography variant="body2" sx={{ mt: 1 }}><strong>Posted By:</strong> {selectedPost.userId?.name}</Typography>
+                                    <Typography variant="body2" sx={{ mt: 1 }}><strong>Lokasi:</strong> {selectedPost.location}</Typography>
+                                    <Typography variant="body2" sx={{ mt: 1 }}><strong>Diposting Oleh:</strong> {selectedPost.userId?.name}</Typography>
                                     <Typography variant="body2" sx={{ mt: 1 }}><strong>Email:</strong> {selectedPost.userId?.email}</Typography>
                                     <Typography variant="body2" sx={{ mt: 1 }}><strong>WhatsApp:</strong> {selectedPost.userId?.whatsapp}</Typography>
-                                    <Typography variant="body2" sx={{ mt: 1 }}><strong>Date:</strong> {format(new Date(selectedPost.createdAt), 'MMM dd, yyyy HH:mm')}</Typography>
+                                    <Typography variant="body2" sx={{ mt: 1 }}><strong>Tanggal:</strong> {format(new Date(selectedPost.createdAt), 'MMM dd, yyyy HH:mm')}</Typography>
                                 </Box>
                             </Grid>
                             <Grid item xs={12}>
-                                <Typography variant="subtitle2" color="text.secondary" sx={{ mt: 2 }}>Description</Typography>
+                                <Typography variant="subtitle2" color="text.secondary" sx={{ mt: 2 }}>Deskripsi</Typography>
                                 <Typography variant="body2" sx={{ mt: 1 }}>{selectedPost.description}</Typography>
                             </Grid>
                         </Grid>
                     )}
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setDetailDialogOpen(false)}>Close</Button>
+                    <Button onClick={() => setDetailDialogOpen(false)}>Tutup</Button>
                 </DialogActions>
             </Dialog>
 
             {/* Delete Dialog */}
             <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)} maxWidth="sm" fullWidth>
-                <DialogTitle>Delete Post</DialogTitle>
+                <DialogTitle>Hapus Postingan</DialogTitle>
                 <DialogContent>
                     <Typography variant="body2" color="text.secondary" paragraph>
-                        You are about to delete post: <strong>{selectedPost?.title}</strong>
+                        Anda akan menghapus postingan: <strong>{selectedPost?.title}</strong>
                     </Typography>
                     <TextField
                         fullWidth
                         multiline
                         rows={3}
-                        label="Reason for Deletion"
+                        label="Alasan Penghapusan"
                         value={deleteReason}
                         onChange={(e) => setDeleteReason(e.target.value)}
-                        placeholder="Enter reason for deleting this post..."
+                        placeholder="Masukkan alasan penghapusan postingan ini..."
                         sx={{ mt: 2 }}
                     />
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setDeleteDialogOpen(false)}>Cancel</Button>
+                    <Button onClick={() => setDeleteDialogOpen(false)}>Batal</Button>
                     <Button
                         onClick={handleConfirmDelete}
                         variant="contained"
                         color="error"
                         disabled={!deleteReason.trim() || deletePostMutation.isPending}
                     >
-                        {deletePostMutation.isPending ? <CircularProgress size={24} /> : 'Delete Post'}
+                        {deletePostMutation.isPending ? <CircularProgress size={24} /> : 'Hapus Postingan'}
                     </Button>
                 </DialogActions>
             </Dialog>

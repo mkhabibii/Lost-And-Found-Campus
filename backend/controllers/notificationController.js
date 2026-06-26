@@ -4,7 +4,7 @@ const Notification = require('../models/Notification');
 exports.getMyNotifications = async (req, res) => {
     try {
         const userId = req.user.id;
-        console.log(`🔔 Fetching notifications for user: ${userId}`);
+
 
         const notifications = await Notification.find({ userId })
             .populate('claimId', 'status itemId')
@@ -12,8 +12,7 @@ exports.getMyNotifications = async (req, res) => {
             .sort({ createdAt: -1 })
             .limit(50); // Limit to 50 most recent notifications
 
-        console.log(`✅ Found ${notifications.length} notifications for user ${userId}`);
-        console.log(`📦 Notifications:`, JSON.stringify(notifications, null, 2));
+
 
         res.json(notifications);
     } catch (err) {
@@ -102,7 +101,7 @@ exports.createNotification = async ({
         });
 
         await notification.save();
-        console.log(`✅ Notification created for user ${userId}: ${title}`);
+
         return notification;
     } catch (err) {
         console.error('❌ Error creating notification:', err);

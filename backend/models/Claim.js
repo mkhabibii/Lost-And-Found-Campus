@@ -59,7 +59,7 @@ const ClaimSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-// Index untuk query yang sering dipakai
+
 ClaimSchema.index({ itemId: 1, claimerId: 1 });
 ClaimSchema.index({ status: 1 });
 

@@ -37,14 +37,14 @@ class ReportProvider with ChangeNotifier {
       );
 
       if (response.statusCode == 201) {
-        print('✅ Report created successfully');
+        print('Report created successfully');
         // Refresh my reports
         await fetchMyReports(token);
         return true;
       }
       return false;
     } on DioException catch (e) {
-      print('❌ Error creating report: ${e.response?.data}');
+      print('Error creating report: ${e.response?.data}');
       if (e.response?.data != null && e.response?.data['msg'] != null) {
         _errorMessage = e.response?.data['msg'];
       } else {
@@ -52,7 +52,7 @@ class ReportProvider with ChangeNotifier {
       }
       return false;
     } catch (e) {
-      print('❌ Error creating report: $e');
+      print('Error creating report: $e');
       _errorMessage = 'Terjadi kesalahan';
       return false;
     } finally {
@@ -76,13 +76,13 @@ class ReportProvider with ChangeNotifier {
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data;
         _myReports = data.map((json) => Report.fromJson(json)).toList();
-        print('✅ Fetched ${_myReports.length} reports');
+        print('Fetched ${_myReports.length} reports');
       }
     } on DioException catch (e) {
-      print('❌ Error fetching reports: ${e.response?.data}');
+      print('Error fetching reports: ${e.response?.data}');
       _errorMessage = 'Gagal memuat laporan';
     } catch (e) {
-      print('❌ Error fetching reports: $e');
+      print('Error fetching reports: $e');
       _errorMessage = 'Terjadi kesalahan';
     } finally {
       _isLoading = false;
@@ -103,7 +103,7 @@ class ReportProvider with ChangeNotifier {
       }
       return null;
     } catch (e) {
-      print('❌ Error fetching report: $e');
+      print('Error fetching report: $e');
       return null;
     }
   }

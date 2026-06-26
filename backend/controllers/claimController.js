@@ -2,13 +2,12 @@ const Claim = require('../models/Claim');
 const Item = require('../models/Item');
 const { createNotification } = require('./notificationController');
 
-// Submit new claim
+
 exports.submitClaim = async (req, res) => {
     try {
         const { itemId, description, proofImage, lastSeenLocation } = req.body;
         const claimerId = req.user.id;
 
-        // 1. Cek apakah item exists dan statusnya "Ditemukan"
         const item = await Item.findById(itemId);
         if (!item) {
             return res.status(404).json({ msg: 'Item tidak ditemukan' });
@@ -17,12 +16,10 @@ exports.submitClaim = async (req, res) => {
             return res.status(400).json({ msg: 'Item ini tidak bisa di-claim' });
         }
 
-        // 2. Cek apakah user ini adalah pemilik item (tidak bisa claim barang sendiri)
         if (item.userId.toString() === claimerId) {
             return res.status(400).json({ msg: 'Anda tidak bisa claim barang sendiri' });
         }
 
-        // 3. Cek jumlah claim yang sudah ditolak untuk item ini
         const rejectedClaims = await Claim.find({
             itemId: itemId,
             claimerId: claimerId,
@@ -35,7 +32,6 @@ exports.submitClaim = async (req, res) => {
             });
         }
 
-        // 4. Cek apakah ada claim pending dari user ini
         const pendingClaim = await Claim.findOne({
             itemId: itemId,
             claimerId: claimerId,
@@ -48,13 +44,9 @@ exports.submitClaim = async (req, res) => {
             });
         }
 
-        // 5. Get user data untuk auto-fill
         const user = await require('../models/User').findById(claimerId);
-
-        // 6. Hitung attempt number
         const attemptNumber = rejectedClaims.length + 1;
 
-        // 7. Buat claim baru
         const newClaim = new Claim({
             itemId,
             claimerId,
@@ -69,7 +61,6 @@ exports.submitClaim = async (req, res) => {
 
         await newClaim.save();
 
-        // Create notification for item owner (finder/User A)
         await createNotification({
             userId: item.userId,
             type: 'new_claim',
@@ -89,13 +80,11 @@ exports.submitClaim = async (req, res) => {
     }
 };
 
-// Get all claims for specific item (finder only)
 exports.getClaimsForItem = async (req, res) => {
     try {
         const { itemId } = req.params;
         const userId = req.user.id;
 
-        // Cek apakah user adalah pemilik item
         const item = await Item.findById(itemId);
         if (!item) {
             return res.status(404).json({ msg: 'Item tidak ditemukan' });
@@ -104,7 +93,6 @@ exports.getClaimsForItem = async (req, res) => {
             return res.status(403).json({ msg: 'Anda tidak memiliki akses ke claim ini' });
         }
 
-        // Get all claims untuk item ini
         const claims = await Claim.find({ itemId })
             .populate('claimerId', 'name email whatsapp')
             .sort({ createdAt: -1 });
@@ -116,7 +104,6 @@ exports.getClaimsForItem = async (req, res) => {
     }
 };
 
-// Get my submitted claims
 exports.getMyClaims = async (req, res) => {
     try {
         const claimerId = req.user.id;
@@ -132,7 +119,6 @@ exports.getMyClaims = async (req, res) => {
     }
 };
 
-// Approve claim
 exports.approveClaim = async (req, res) => {
     try {
         const { id } = req.params;
@@ -144,22 +130,18 @@ exports.approveClaim = async (req, res) => {
             return res.status(404).json({ msg: 'Claim tidak ditemukan' });
         }
 
-        // Cek apakah user adalah pemilik item
         if (claim.itemId.userId.toString() !== userId) {
             return res.status(403).json({ msg: 'Anda tidak memiliki akses' });
         }
 
-        // Cek status claim
         if (claim.status !== 'pending') {
             return res.status(400).json({ msg: 'Claim sudah diproses sebelumnya' });
         }
 
-        // Update claim status
         claim.status = 'approved';
         claim.finderResponse = finderResponse || 'Claim disetujui';
         await claim.save();
 
-        // Create notification for claimant
         await createNotification({
             userId: claim.claimerId,
             type: 'claim_approved',
@@ -179,7 +161,6 @@ exports.approveClaim = async (req, res) => {
     }
 };
 
-// Reject claim
 exports.rejectClaim = async (req, res) => {
     try {
         const { id } = req.params;
@@ -195,22 +176,19 @@ exports.rejectClaim = async (req, res) => {
             return res.status(404).json({ msg: 'Claim tidak ditemukan' });
         }
 
-        // Cek apakah user adalah pemilik item
         if (claim.itemId.userId.toString() !== userId) {
             return res.status(403).json({ msg: 'Anda tidak memiliki akses' });
         }
 
-        // Cek status claim
         if (claim.status !== 'pending') {
             return res.status(400).json({ msg: 'Claim sudah diproses sebelumnya' });
         }
 
-        // Update claim status
+
         claim.status = 'rejected';
         claim.rejectionReason = rejectionReason;
         await claim.save();
 
-        // Create notification for claimant
         await createNotification({
             userId: claim.claimerId,
             type: 'claim_rejected',
@@ -230,13 +208,11 @@ exports.rejectClaim = async (req, res) => {
     }
 };
 
-// Get claim count for item (for badge)
 exports.getClaimCount = async (req, res) => {
     try {
         const { itemId } = req.params;
         const userId = req.user.id;
 
-        // Cek apakah user adalah pemilik item
         const item = await Item.findById(itemId);
         if (!item) {
             return res.status(404).json({ msg: 'Item tidak ditemukan' });
@@ -257,16 +233,12 @@ exports.getClaimCount = async (req, res) => {
     }
 };
 
-// Get total pending claims count for all user's items (for navigation badge)
 exports.getMyPendingClaimsCount = async (req, res) => {
     try {
         const userId = req.user.id;
 
-        // Get all items owned by this user
         const userItems = await Item.find({ userId });
         const itemIds = userItems.map(item => item._id);
-
-        // Count all pending claims for these items
         const pendingCount = await Claim.countDocuments({
             itemId: { $in: itemIds },
             status: 'pending',

@@ -46,7 +46,7 @@ class ClaimModel {
   });
 
   factory ClaimModel.fromJson(Map<String, dynamic> json) {
-    // Handle itemId - bisa berupa String atau Object
+    // Handle itemId String atau Object
     String? extractedItemTitle;
     String? extractedItemCategory;
     String? extractedItemLocation;

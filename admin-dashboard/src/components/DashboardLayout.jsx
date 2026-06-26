@@ -31,10 +31,10 @@ import useAuthStore from '../store/authStore';
 const drawerWidth = 240;
 
 const menuItems = [
-    { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard' },
-    { text: 'Users', icon: <People />, path: '/users' },
-    { text: 'Reports', icon: <Flag />, path: '/reports' },
-    { text: 'Posts', icon: <Article />, path: '/posts' },
+    { text: 'Dasboard', icon: <Dashboard />, path: '/dashboard' },
+    { text: 'Pengguna', icon: <People />, path: '/users' },
+    { text: 'Laporan', icon: <Flag />, path: '/reports' },
+    { text: 'Postingan', icon: <Article />, path: '/posts' },
 ];
 
 export default function DashboardLayout() {
@@ -66,7 +66,7 @@ export default function DashboardLayout() {
         <div>
             <Toolbar sx={{ backgroundColor: 'primary.main', color: 'white' }}>
                 <Typography variant="h6" noWrap component="div" fontWeight="bold">
-                    Admin Panel
+                    Panel Admin
                 </Typography>
             </Toolbar>
             <Divider />
@@ -77,12 +77,25 @@ export default function DashboardLayout() {
                             selected={location.pathname === item.path}
                             onClick={() => navigate(item.path)}
                             sx={{
+                                position: 'relative',
                                 '&.Mui-selected': {
-                                    backgroundColor: 'primary.light',
+                                    backgroundColor: 'rgba(25, 118, 210, 0.08)',
                                     color: 'primary.main',
                                     '&:hover': {
-                                        backgroundColor: 'primary.light',
+                                        backgroundColor: 'rgba(25, 118, 210, 0.12)',
                                     },
+                                    '&::before': {
+                                        content: '""',
+                                        position: 'absolute',
+                                        left: 0,
+                                        top: 0,
+                                        bottom: 0,
+                                        width: '4px',
+                                        backgroundColor: 'primary.main',
+                                    },
+                                },
+                                '&:hover': {
+                                    backgroundColor: 'rgba(0, 0, 0, 0.04)',
                                 },
                             }}
                         >
@@ -121,7 +134,7 @@ export default function DashboardLayout() {
                         <MenuIcon />
                     </IconButton>
                     <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
-                        Lost & Found Campus - Admin Dashboard
+                        Lost & Found Kampus
                     </Typography>
                     <IconButton
                         onClick={handleMenuClick}
@@ -156,7 +169,7 @@ export default function DashboardLayout() {
                         <Divider />
                         <MenuItem onClick={handleLogout}>
                             <Logout sx={{ mr: 1 }} />
-                            Logout
+                            Keluar
                         </MenuItem>
                     </Menu>
                 </Toolbar>
@@ -195,7 +208,6 @@ export default function DashboardLayout() {
                 sx={{
                     flexGrow: 1,
                     p: 3,
-                    width: { sm: `calc(100% - ${drawerWidth}px)` },
                     backgroundColor: '#f5f5f5',
                     minHeight: '100vh',
                 }}

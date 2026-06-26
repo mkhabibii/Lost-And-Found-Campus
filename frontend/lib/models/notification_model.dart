@@ -22,7 +22,6 @@ class NotificationModel {
   });
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
-    // Handle claimId - bisa string atau object (populated)
     String? claimId;
     if (json['claimId'] != null) {
       if (json['claimId'] is String) {
@@ -32,7 +31,6 @@ class NotificationModel {
       }
     }
 
-    // Handle itemId - bisa string atau object (populated)
     String? itemId;
     if (json['itemId'] != null) {
       if (json['itemId'] is String) {
